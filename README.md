@@ -1,5 +1,9 @@
 # FPP Network Watchdog
 
+**Current release: 1.0.0**
+
+See [CHANGELOG.md](CHANGELOG.md) for release history. The plugin's release version is tracked in the repository's `VERSION` file; FPP compatibility is declared separately in `pluginInfo.json`.
+
 A Falcon Player (FPP) plugin that checks a configurable network target once per minute, publishes retained status messages to the MQTT broker configured in FPP, and asks FPP to reboot the player after repeated consecutive failures.
 
 ## Features
