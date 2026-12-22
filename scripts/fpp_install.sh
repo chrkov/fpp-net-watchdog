@@ -24,7 +24,26 @@ else
     }
 fi
 
-install -d -m 0755 "${PLUGIN_DATA_DIR}"
+# The scheduled watchdog check may run as root while the FPP web/API worker
+# runs as fpp. Share only this plugin's state and log files with the fpp group.
+# The setgid bit keeps newly-created state files in the fpp group.
+install -d -m 2775 "${PLUGIN_DATA_DIR}"
+chgrp fpp "${PLUGIN_DATA_DIR}"
+chmod 2775 "${PLUGIN_DATA_DIR}"
+
+if [ -f "${PLUGIN_DATA_DIR}/state.json" ]; then
+    chgrp fpp "${PLUGIN_DATA_DIR}/state.json"
+    chmod 0664 "${PLUGIN_DATA_DIR}/state.json"
+fi
+
+# Pre-create the log as fpp-group writable so root-run cron and the fpp web
+# worker can both append to it without changing permissions on the shared
+# FPP logs directory.
+WATCHDOG_LOG="${LOGDIR}/plugin-${PLUGIN_NAME}.log"
+touch "${WATCHDOG_LOG}"
+chgrp fpp "${WATCHDOG_LOG}"
+chmod 0664 "${WATCHDOG_LOG}"
+
 chmod 0755 "${SCRIPT_PATH}"
 
 if ! command -v crontab >/dev/null 2>&1; then
