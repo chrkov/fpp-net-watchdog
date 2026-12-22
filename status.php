@@ -61,8 +61,67 @@ if (file_exists($logFile)) {
     </fieldset>
 
     <fieldset class="border rounded p-3">
+        <legend class="float-none w-auto px-2">Watchdog Actions</legend>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-primary" id="watchdogRunCheck">Run Check Now</button>
+            <button type="button" class="btn btn-outline-secondary" id="watchdogClearLog">Clear Log</button>
+        </div>
+        <div id="watchdogActionMessage" class="small mt-2" role="status" aria-live="polite"></div>
+        <div class="form-text">Run Check Now performs the same check as the scheduled task. If the configured consecutive-failure threshold is reached, FPP recovery may be requested. Clear Log only clears this plugin's log.</div>
+    </fieldset>
+
+    <fieldset class="border rounded p-3">
         <legend class="float-none w-auto px-2">Watchdog Log</legend>
-        <pre class="bg-body-tertiary border rounded p-2 small text-body" style="max-height: 18rem; overflow-y: auto; white-space: pre-wrap;"><?php echo htmlspecialchars($logContent); ?></pre>
+        <pre id="watchdogLog" class="bg-body-tertiary border rounded p-2 small text-body" style="max-height: 18rem; overflow-y: auto; white-space: pre-wrap;"><?php echo htmlspecialchars($logContent); ?></pre>
         <div class="form-text">FPP manages rotation of plugin-fpp-net-watchdog.log.</div>
     </fieldset>
 </div>
+
+<script>
+(function () {
+    const message = document.getElementById('watchdogActionMessage');
+    const runButton = document.getElementById('watchdogRunCheck');
+    const clearButton = document.getElementById('watchdogClearLog');
+    const logView = document.getElementById('watchdogLog');
+    const apiBase = window.location.origin + '/api/plugin/fpp-net-watchdog/';
+
+    async function postAction(action) {
+        message.textContent = 'Working...';
+        runButton.disabled = true;
+        clearButton.disabled = true;
+        try {
+            const response = await fetch(apiBase + action, {
+                method: 'POST',
+                headers: { 'Accept': 'application/json' }
+            });
+            const data = await response.json();
+            if (!response.ok || data.success !== true) {
+                throw new Error(data.message || 'The request failed.');
+            }
+            message.textContent = data.message || 'Completed.';
+            if (action === 'clear-log') {
+                logView.textContent = 'No watchdog log entries yet.';
+            } else {
+                window.setTimeout(function () { window.location.reload(); }, 1200);
+            }
+        } catch (error) {
+            message.textContent = 'Error: ' + error.message;
+        } finally {
+            runButton.disabled = false;
+            clearButton.disabled = false;
+        }
+    }
+
+    runButton.addEventListener('click', function () {
+        if (window.confirm('Run the watchdog check now? If the failure threshold is met, FPP may initiate a reboot.')) {
+            postAction('run-check');
+        }
+    });
+
+    clearButton.addEventListener('click', function () {
+        if (window.confirm('Clear the Network Watchdog log?')) {
+            postAction('clear-log');
+        }
+    });
+})();
+</script>
