@@ -39,10 +39,12 @@ if (file_exists($logFile)) {
     <fieldset class="border rounded p-3 mb-3">
         <legend class="float-none w-auto px-2">FPP Network Watchdog Settings</legend>
         <div class="mb-3">
+            <label class="form-label" for="ENABLED">Enable Watchdog</label>
             <?php PrintSettingCheckbox('Enable Watchdog', 'ENABLED', 0, 0, '1', '0', $pluginName, '', 1, ''); ?>
             <div class="form-text">Run network and MQTT status checks once per minute.</div>
         </div>
         <div class="mb-3">
+            <label class="form-label" for="ENABLE_MQTT">Enable MQTT Reporting</label>
             <?php PrintSettingCheckbox('Enable MQTT Reporting', 'ENABLE_MQTT', 0, 0, '1', '0', $pluginName, '', 1, ''); ?>
             <div class="form-text">Publish retained watchdog status messages to the MQTT broker configured in FPP.</div>
             <div class="form-text">When disabled, watchdog checks and FPP-managed recovery continue normally; only MQTT publishing is skipped.</div>
