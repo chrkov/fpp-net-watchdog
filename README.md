@@ -78,7 +78,7 @@ The MQTT broker settings are taken from FPP's own configuration. No separate MQT
 
 ## Uninstall
 
-The uninstall script removes the watchdog's cron entry. A full uninstall also removes the plugin configuration file, all watchdog state and history under `plugindata/fpp-net-watchdog/`, and the dedicated `plugin-fpp-net-watchdog.log` file. A reinstall preserves configuration and state, and does not remove the log.
+The uninstall script removes the watchdog's cron entry. A full uninstall also removes the plugin configuration file, all watchdog state and history under `plugindata/fpp-net-watchdog/`, and the dedicated `plugin-fpp-net-watchdog.log` file. Every invocation of the uninstall script removes the configuration, state, history, and log, including when FPP invokes it as part of a reinstall.
 
 ## Compatibility
 
