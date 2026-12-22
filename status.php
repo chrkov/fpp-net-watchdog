@@ -1,7 +1,5 @@
 <?php
-include_once "/opt/fpp/www/common.php";
-
-$pluginName = "fpp-net-watchdog";
+$pluginName = isset($plugin) ? $plugin : (isset($pluginName) ? $pluginName : basename(__DIR__));
 $pluginConfigFile = $settings['configDirectory'] . "/plugin." . $pluginName;
 $logFile = "/home/fpp/media/logs/net-watchdog.log";
 $stateFile = "/tmp/net_watchdog_fails";
