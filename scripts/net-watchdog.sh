@@ -70,9 +70,24 @@ python3 "${PYTHON_SCRIPT}"
 RESULT=$?
 set -e
 
-# Ask FPP to perform the reboot safely. Never call reboot/shutdown directly.
+# Set FPP's reboot-required indicator, then use FPP's supported system
+# reboot API to actually initiate the operating-system reboot. rebootFlag
+# alone only displays a warning in the UI; it does not reboot the player.
 if [ "${RESULT}" -eq 10 ]; then
-    setSetting rebootFlag 1
+    if ! setSetting rebootFlag 1; then
+        printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "ERROR: Unable to set FPP rebootFlag." >> "${LOGDIR}/plugin-${PLUGIN_NAME}.log"
+        exit 1
+    fi
+
+    printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "Requesting operating-system reboot through FPP API." >> "${LOGDIR}/plugin-${PLUGIN_NAME}.log"
+
+    if curl --silent --show-error --fail --max-time 5 --request POST "http://127.0.0.1/api/system/reboot" >/dev/null 2>&1; then
+        printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "FPP accepted the reboot request." >> "${LOGDIR}/plugin-${PLUGIN_NAME}.log"
+    else
+        CURL_RESULT=$?
+        printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "ERROR: FPP reboot API request failed (curl exit ${CURL_RESULT})." >> "${LOGDIR}/plugin-${PLUGIN_NAME}.log"
+        exit 1
+    fi
 elif [ "${RESULT}" -ne 0 ]; then
     printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "Watchdog check failed (exit ${RESULT})." >> "${LOGDIR}/plugin-${PLUGIN_NAME}.log"
 fi
