@@ -47,7 +47,7 @@ chmod 0664 "${WATCHDOG_LOG}"
 chmod 0755 "${SCRIPT_PATH}"
 
 if ! command -v crontab >/dev/null 2>&1; then
-    echo "The crontab command is required by Network & MQTT Watchdog."
+    echo "The crontab command is required by FPP Network Watchdog."
     exit 1
 fi
 
@@ -57,4 +57,4 @@ CRON_LINE="* * * * * ${SCRIPT_PATH} >/dev/null 2>&1 # fpp-net-watchdog"
     printf '%s\n' "${CRON_LINE}"
 ) | crontab -
 
-echo "Network & MQTT Watchdog installed."
+echo "FPP Network Watchdog installed."
