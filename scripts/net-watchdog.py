@@ -123,12 +123,13 @@ def publish_status(status, fails, uptime, last_run):
         connected.set()
 
     try:
-        # Explicitly use callback API v1 for compatibility with FPP's Paho
-        # package versions. The callback signature is stable across Paho 1.x/2.x.
+        # Use Paho 2.x callback API v2 when available to avoid deprecation
+        # warnings. Fall back to the legacy constructor for Paho 1.x.
         callback_api = getattr(mqtt, "CallbackAPIVersion", None)
         if callback_api is not None:
+            callback_version = getattr(callback_api, "VERSION2", callback_api.VERSION1)
             client = mqtt.Client(
-                callback_api_version=callback_api.VERSION1,
+                callback_api_version=callback_version,
                 client_id="{}-{}".format(PLUGIN_NAME, hostname),
                 protocol=mqtt.MQTTv311
             )
