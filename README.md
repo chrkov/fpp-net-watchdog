@@ -7,7 +7,7 @@ A Falcon Player (FPP) plugin that checks a configurable network target once per 
 - Enable or disable the watchdog, MQTT reporting, and optional debug logging independently from the FPP status menu.
 - Configure the ping target, consecutive failure threshold, and boot grace period.
 - Publishes retained JSON status to `[MQTTPrefix/]falcon/player/<HostName>/watchdog/status`.
-- Publishes `last_reboot` in the retained MQTT status payload, alongside `status`, `fails`, `uptime`, and `last_run`.
+- Publishes `last_reboot_request` in the retained MQTT status payload, alongside `status`, `fails`, `uptime`, and `last_run`.
 - Uses FPP's `getSetting` helper to read the configured MQTT host, port, username, password, prefix, and hostname.
 - Sets FPP's `rebootFlag` indicator and invokes FPP's supported system reboot API to initiate recovery; it does not issue a direct Linux reboot command.
 - Stores watchdog state in `plugindata/fpp-net-watchdog/` and writes runtime messages to FPP's managed `plugin-fpp-net-watchdog.log`.
@@ -40,11 +40,11 @@ Example payload:
   "fails": 0,
   "uptime": 86400,
   "last_run": "2026-12-21T12:00:00-06:00",
-  "last_reboot": "2026-12-20T12:00:00-06:00"
+  "last_reboot_request": "2026-12-20T12:00:00-06:00"
 }
 ```
 
-`last_reboot` is the estimated local date/time of the most recent system boot, calculated from Linux uptime and refreshed when the watchdog detects that uptime has reset. Existing installations without this field are initialized from the current uptime estimate. The MQTT username and password are passed to the Python MQTT client through its process environment, not as command-line arguments, and are never written to the plugin log.
+`last_reboot_request` is the estimated local date/time of the most recent system boot, calculated from Linux uptime and refreshed when the watchdog detects that uptime has reset. Existing installations without this field are initialized from the current uptime estimate. The MQTT username and password are passed to the Python MQTT client through its process environment, not as command-line arguments, and are never written to the plugin log.
 
 ## Installation
 
