@@ -12,6 +12,20 @@ if (file_exists($stateFile)) {
     }
 }
 
+// Format the stored ISO-8601 timestamp for the status page only.
+// Keep the original value in state.json and MQTT unchanged.
+$lastCheckRaw = (string)($watchdogState['last_run'] ?? '');
+$lastCheckDisplay = 'Not yet run';
+if ($lastCheckRaw !== '') {
+    try {
+        $lastCheckDate = new DateTimeImmutable($lastCheckRaw);
+        $lastCheckDisplay = $lastCheckDate->format('M j, Y \\a\\t g:i:s A');
+    } catch (Exception $e) {
+        // Show the original value if an older or unexpected timestamp cannot be parsed.
+        $lastCheckDisplay = $lastCheckRaw;
+    }
+}
+
 $logContent = 'No watchdog log entries yet.';
 if (file_exists($logFile)) {
     $logContent = file_get_contents($logFile);
@@ -53,7 +67,7 @@ if (file_exists($logFile)) {
                 <tbody>
                     <tr><th scope="row">Status</th><td><?php echo htmlspecialchars((string)($watchdogState['status'] ?? 'Waiting for first check')); ?></td></tr>
                     <tr><th scope="row">Consecutive Failures</th><td><?php echo htmlspecialchars((string)($watchdogState['fails'] ?? '0')); ?></td></tr>
-                    <tr><th scope="row">Last Check</th><td><?php echo htmlspecialchars((string)($watchdogState['last_run'] ?? 'Not yet run')); ?></td></tr>
+                    <tr><th scope="row">Last Check</th><td><?php if ($lastCheckRaw !== '' && isset($lastCheckDate)) { ?><time datetime="<?php echo htmlspecialchars($lastCheckRaw, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($lastCheckDisplay, ENT_QUOTES, 'UTF-8'); ?></time><?php } else { echo htmlspecialchars($lastCheckDisplay, ENT_QUOTES, 'UTF-8'); } ?></td></tr>
                     <tr><th scope="row">MQTT Topic</th><td><code>[MQTTPrefix/]falcon/player/&lt;HostName&gt;/watchdog/status</code></td></tr>
                 </tbody>
             </table>
