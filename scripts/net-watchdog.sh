@@ -27,7 +27,7 @@ MAX_FAILS="$(read_plugin_setting MAX_FAILS)"
 MIN_UPTIME="$(read_plugin_setting MIN_UPTIME)"
 
 [ -n "${ENABLED}" ] || ENABLED="1"
-[ -n "${ENABLE_MQTT}" ] || ENABLE_MQTT="1"
+[ -n "${ENABLE_MQTT}" ] || ENABLE_MQTT="0"
 [ "${ENABLE_MQTT}" = "1" ] || ENABLE_MQTT="0"
 [ -n "${DEBUG_LOGGING}" ] || DEBUG_LOGGING="0"
 [ "${DEBUG_LOGGING}" = "1" ] || DEBUG_LOGGING="0"
