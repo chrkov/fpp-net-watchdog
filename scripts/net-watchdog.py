@@ -119,7 +119,10 @@ def publish_status(status, fails, uptime, last_run):
     connection_result = {"code": None}
 
     def on_connect(client, userdata, flags, reason_code, properties=None):
-        connection_result["code"] = int(reason_code)
+        # Paho 2.x supplies a ReasonCode object; Paho 1.x supplies an int.
+        # Normalize both forms to the numeric MQTT reason code.
+        code = getattr(reason_code, "value", reason_code)
+        connection_result["code"] = int(code)
         connected.set()
 
     try:
