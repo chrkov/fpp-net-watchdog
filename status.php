@@ -37,7 +37,7 @@ if (file_exists($logFile)) {
 
 <div class="container-fluid px-0">
     <fieldset class="border rounded p-3 mb-3">
-        <legend class="float-none w-auto px-2">Network &amp; MQTT Watchdog Settings</legend>
+        <legend class="float-none w-auto px-2">FPP Network Watchdog Settings</legend>
         <div class="mb-3">
             <label class="form-label" for="ENABLED">Enable Watchdog</label>
             <?php PrintSettingCheckbox('Enable Watchdog', 'ENABLED', 0, 0, '1', '0', $pluginName, '', 1, 'Run network and MQTT status checks once per minute.'); ?>
