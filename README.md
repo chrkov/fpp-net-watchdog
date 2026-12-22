@@ -55,7 +55,7 @@ Install from FPP's Plugin Manager using this repository's `pluginInfo.json`, or 
 
 The plugin adds two POST endpoints under FPP's plugin API: `/api/plugin/fpp-net-watchdog/run-check` and `/api/plugin/fpp-net-watchdog/clear-log`. FPP's REST API does not provide authentication by default; restrict access to the FPP web interface/API to trusted networks. The Run Check Now endpoint can lead to a reboot when the configured failure threshold is already met.
 
-The plugin uses Debian's `python3-paho-mqtt` package. It is declared in `pluginInfo.json` for FPP 10 and later; the installer provides the guarded apt fallback for older supported FPP releases.
+The plugin uses Debian's `python3-paho-mqtt` package, declared in `pluginInfo.json` under `dependencies.packages` so FPP can track and reference-count the dependency. The installer verifies that FPP installed the package before continuing. The installer also grants the `fpp` group write access to the plugin-owned state directory and log so the FPP web worker can display and manage watchdog data.
 
 ## Updating
 
