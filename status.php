@@ -26,6 +26,15 @@ if ($lastCheckRaw !== '') {
     }
 }
 
+$historyFile = $mediaDir . '/plugindata/' . $pluginName . '/history.json';
+$watchdogHistory = array();
+if (file_exists($historyFile)) {
+    $decodedHistory = json_decode(file_get_contents($historyFile), true);
+    if (is_array($decodedHistory)) {
+        $watchdogHistory = array_reverse(array_slice($decodedHistory, -100));
+    }
+}
+
 $logContent = 'No watchdog log entries yet.';
 if (file_exists($logFile)) {
     $logContent = file_get_contents($logFile);
@@ -91,6 +100,51 @@ if (file_exists($logFile)) {
         <div class="form-text">Run Check Now performs the same check as the scheduled task. If the configured consecutive-failure threshold is reached, FPP recovery may be requested. Clear Log only clears this plugin's log.</div>
     </fieldset>
 
+    <fieldset class="border rounded p-3 mb-3">
+        <legend class="float-none w-auto px-2">Previous Failures &amp; Recoveries</legend>
+        <div class="d-flex flex-wrap gap-2 mb-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="watchdogClearHistory">Clear History</button>
+            <span class="form-text align-self-center">Most recent 100 events are retained.</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm table-striped align-middle mb-0">
+                <thead><tr><th>When</th><th>Event</th><th>Target</th><th>Failures</th><th>Duration</th></tr></thead>
+                <tbody>
+                    <?php if (empty($watchdogHistory)) { ?>
+                        <tr><td colspan="5" class="text-body-secondary">No previous failures or recoveries recorded.</td></tr>
+                    <?php } else { foreach ($watchdogHistory as $event) {
+                        $eventTime = (string)($event['timestamp'] ?? '');
+                        $eventDisplay = $eventTime;
+                        try {
+                            if ($eventTime !== '') {
+                                $eventDisplay = (new DateTimeImmutable($eventTime))->format('M j, Y g:i:s A');
+                            }
+                        } catch (Exception $e) {
+                            // Keep the stored timestamp if it cannot be parsed.
+                        }
+                        $eventType = (string)($event['type'] ?? 'event');
+                        $eventLabels = array('failure' => 'Ping failure', 'recovery' => 'Recovered', 'reboot_requested' => 'Reboot requested');
+                        $duration = isset($event['duration_seconds']) ? (int)$event['duration_seconds'] : null;
+                        $durationText = '';
+                        if ($duration !== null) {
+                            $hours = intdiv($duration, 3600);
+                            $minutes = intdiv($duration % 3600, 60);
+                            $durationText = $hours ? ($hours . 'h ' . $minutes . 'm') : ($minutes ? ($minutes . 'm') : ($duration . 's'));
+                        }
+                    ?>
+                        <tr>
+                            <td><?php echo htmlspecialchars($eventDisplay, ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td><?php echo htmlspecialchars($eventLabels[$eventType] ?? $eventType, ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td><?php echo htmlspecialchars((string)($event['target'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td><?php echo htmlspecialchars((string)($event['fails'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
+                            <td><?php echo htmlspecialchars($durationText, ENT_QUOTES, 'UTF-8'); ?></td>
+                        </tr>
+                    <?php } } ?>
+                </tbody>
+            </table>
+        </div>
+    </fieldset>
+
     <fieldset class="border rounded p-3">
         <legend class="float-none w-auto px-2">Watchdog Log</legend>
         <pre id="watchdogLog" class="bg-body-tertiary border rounded p-2 small text-body" style="max-height: 18rem; overflow-y: auto; white-space: pre-wrap;"><?php echo htmlspecialchars($logContent); ?></pre>
@@ -103,6 +157,7 @@ if (file_exists($logFile)) {
     const message = document.getElementById('watchdogActionMessage');
     const runButton = document.getElementById('watchdogRunCheck');
     const clearButton = document.getElementById('watchdogClearLog');
+    const clearHistoryButton = document.getElementById('watchdogClearHistory');
     const logView = document.getElementById('watchdogLog');
     const apiBase = window.location.origin + '/api/plugin/fpp-net-watchdog/';
 
@@ -110,6 +165,7 @@ if (file_exists($logFile)) {
         message.textContent = 'Working...';
         runButton.disabled = true;
         clearButton.disabled = true;
+        if (clearHistoryButton) clearHistoryButton.disabled = true;
         try {
             const response = await fetch(apiBase + action, {
                 method: 'POST',
@@ -120,7 +176,9 @@ if (file_exists($logFile)) {
                 throw new Error(data.message || 'The request failed.');
             }
             message.textContent = data.message || 'Completed.';
-            if (action === 'clear-log') {
+            if (action === 'clear-history') {
+                window.setTimeout(function () { window.location.reload(); }, 1200);
+            } else if (action === 'clear-log') {
                 logView.textContent = 'No watchdog log entries yet.';
             } else {
                 window.setTimeout(function () { window.location.reload(); }, 1200);
@@ -130,6 +188,7 @@ if (file_exists($logFile)) {
         } finally {
             runButton.disabled = false;
             clearButton.disabled = false;
+            if (clearHistoryButton) clearHistoryButton.disabled = false;
         }
     }
 
@@ -138,6 +197,14 @@ if (file_exists($logFile)) {
             postAction('run-check');
         }
     });
+
+    if (clearHistoryButton) {
+        clearHistoryButton.addEventListener('click', function () {
+            if (window.confirm('Clear the watchdog failure and recovery history?')) {
+                postAction('clear-history');
+            }
+        });
+    }
 
     clearButton.addEventListener('click', function () {
         if (window.confirm('Clear the Network Watchdog log?')) {
