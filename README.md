@@ -11,5 +11,5 @@ A native Falcon Player (FPP) plugin that monitors network reachability via ICMP 
 ## Installing on FPP
 Once pushed to GitHub, install the plugin on any FPP controller via SSH using the FPP CLI (or paste the raw `pluginInfo.json` URL into FPP's Plugin Manager):
 ```bash
-sudo /opt/fpp/scripts/install_plugin https://raw.githubusercontent.com/YOUR_GITHUB_USERNAME/fpp-net-watchdog/main/pluginInfo.json
+sudo /opt/fpp/scripts/install_plugin https://raw.githubusercontent.com/chrkov/fpp-net-watchdog/main/pluginInfo.json
 ```
