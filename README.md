@@ -9,7 +9,7 @@ A Falcon Player (FPP) plugin that checks a configurable network target once per 
 - Publishes retained JSON status to `[MQTTPrefix/]falcon/player/<HostName>/watchdog/status`.
 - Preserves the existing MQTT payload fields: `status`, `fails`, `uptime`, and `last_run`.
 - Uses FPP's `getSetting` helper to read the configured MQTT host, port, username, password, prefix, and hostname.
-- Uses FPP's `rebootFlag` setting for recovery. It never directly restarts networking, fppd, or the operating system.
+- Sets FPP's `rebootFlag` indicator and invokes FPP's supported system reboot API to initiate recovery; it does not issue a direct Linux reboot command.
 - Stores watchdog state in `plugindata/fpp-net-watchdog/` and writes runtime messages to FPP's managed `plugin-fpp-net-watchdog.log`.
 - Keeps a persistent history of the most recent 100 ping failures, recovery events, and FPP-managed reboot requests, including outage duration when connectivity returns.
 - Provides plugin API actions for **Run Check Now** and **Clear Log** from the status page.
@@ -20,7 +20,7 @@ A Falcon Player (FPP) plugin that checks a configurable network target once per 
 2. It pings the configured target.
 3. A successful ping clears the consecutive failure count.
 4. A failed ping increments the count and publishes `degraded`.
-5. When the count reaches `MAX_FAILS` (default: 3), the plugin publishes `rebooting` and sets FPP's `rebootFlag`. FPP then manages the reboot.
+5. When the count reaches `MAX_FAILS` (default: 3), the plugin publishes `rebooting`, sets FPP's `rebootFlag` indicator, and calls FPP's supported `POST /api/system/reboot` endpoint to initiate the operating-system reboot. The flag by itself only indicates that a reboot is required; it does not initiate one.
 
 Each failed ping is recorded as an individual event. When connectivity returns, a recovery event includes the estimated outage duration. The history is stored separately in `plugindata/fpp-net-watchdog/history.json`, survives plugin updates and log clearing, and can be cleared from the status page. It is independent of the current status and MQTT payload.\n\nThe default target remains `192.168.153.62`. The default failure threshold remains 3 and the default boot grace period remains 300 seconds. Existing plugin settings are preserved during updates and reinstalls.
 
