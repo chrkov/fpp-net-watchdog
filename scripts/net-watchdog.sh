@@ -1,8 +1,12 @@
 #!/bin/bash
 set -u
 
-: "${FPPDIR:=/opt/fpp}"
+FPPDIR="${FPPDIR:-/opt/fpp}"
+# FPP common references optional environment variables without defaults.
+# Source it with nounset disabled, then restore strict checking.
+set +u
 . "${FPPDIR}/scripts/common"
+set -u
 
 PLUGIN_NAME="fpp-net-watchdog"
 PLUGIN_DIR="${MEDIADIR}/plugins/${PLUGIN_NAME}"
