@@ -86,7 +86,7 @@ def record_history(event_type, target, fails, timestamp, duration=None):
         log("Unable to record history event: {}".format(type(exc).__name__))
 
 
-def publish_status(status, fails, uptime, last_run, last_reboot):
+def publish_status(status, fails, uptime, last_run, last_reboot_request):
     if os.environ.get("ENABLE_MQTT", "1") != "1":
         return
 
@@ -118,7 +118,7 @@ def publish_status(status, fails, uptime, last_run, last_reboot):
         "fails": int(fails),
         "uptime": int(uptime),
         "last_run": last_run,
-        "last_reboot": last_reboot
+        "last_reboot_request": last_reboot_request
     }, separators=(",", ":"))
 
     client = None
@@ -224,11 +224,9 @@ def main():
     reboot_requested = bool(state.get("reboot_requested", False))
     outage_started_at = state.get("outage_started_at")
     previous_status = state.get("status")
-    # Preserve the last known reboot time, or estimate the current boot time
-    # from Linux uptime when initializing this field on an existing install.
-    last_reboot = state.get("last_reboot") or (
-        now_datetime - datetime.timedelta(seconds=uptime)
-    ).isoformat(timespec="seconds")
+    # This records when the plugin last attempted to request an FPP-managed
+    # reboot, not when the operating system last booted.
+    last_reboot_request = state.get("last_reboot_request")
 
     # Log enable/disable transitions once, rather than on every scheduled run.
     if not enabled and previous_status != "disabled":
@@ -240,9 +238,6 @@ def main():
     if previous_uptime and uptime + 60 < previous_uptime:
         fails = 0
         reboot_requested = False
-        last_reboot = (
-            now_datetime - datetime.timedelta(seconds=uptime)
-        ).isoformat(timespec="seconds")
 
     status = "ok"
     request_reboot = False
@@ -298,17 +293,22 @@ def main():
                 record_history("reboot_requested", target, fails, now)
                 log("Failure threshold reached; requesting an FPP-managed reboot.")
 
+    if request_reboot:
+        # The shell wrapper immediately sends the FPP reboot API request.
+        # Persist this timestamp so it survives the resulting reboot.
+        last_reboot_request = now
+
     state = {
         "status": status,
         "fails": fails,
         "uptime": uptime,
         "last_run": now,
-        "last_reboot": last_reboot,
+        "last_reboot_request": last_reboot_request,
         "reboot_requested": reboot_requested,
         "outage_started_at": outage_started_at
     }
     write_state(state)
-    publish_status(status, fails, uptime, now, last_reboot)
+    publish_status(status, fails, uptime, now, last_reboot_request)
 
     return 10 if request_reboot else 0
 
