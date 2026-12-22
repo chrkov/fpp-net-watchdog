@@ -20,9 +20,9 @@
       },
       {
         "to": "your FPP-configured MQTT broker",
-        "what": "network status, failure count, uptime and player hostname",
-        "why": "to publish the watchdog status",
-        "alwaysOn": true
+        "what": "watchdog status, failure count, last check, reboot-request timestamp and player hostname",
+        "why": "to publish watchdog status when MQTT reporting is enabled in the plugin settings",
+        "alwaysOn": false
       }
     ],
     "collects": [],
