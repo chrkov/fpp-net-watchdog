@@ -31,7 +31,11 @@
     "systemChanges": [
       {
         "kind": "service",
-        "what": "Adds a once-per-minute root cron job and removes it on uninstall"
+        "what": "Installs a once-per-minute root crontab entry marked # fpp-net-watchdog; fpp_uninstall.sh removes that entry"
+      },
+      {
+        "kind": "privilege",
+        "what": "Sets the watchdog plugindata directory to group fpp with setgid and group-write permissions, and grants group-write access to its state files and dedicated log; fpp_uninstall.sh reverts this by deleting the plugin-owned directory and log"
       },
       {
         "kind": "reads-core-credentials",
