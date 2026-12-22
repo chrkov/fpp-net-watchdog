@@ -1,7 +1,7 @@
 <div class="container-fluid px-0">
     <fieldset class="border rounded p-3 mb-3">
         <legend class="float-none w-auto px-2">Network &amp; MQTT Watchdog Help</legend>
-        <p>This plugin checks a network target once per minute and publishes retained status messages to the MQTT broker configured in FPP.</p>
+        <p>This plugin checks a network target once per minute. MQTT status reporting can be enabled or disabled independently in the plugin settings.</p>
         <h5>Recovery sequence</h5>
         <ol>
             <li>Wait for the configured boot grace period.</li>
@@ -13,7 +13,7 @@
     </fieldset>
     <fieldset class="border rounded p-3">
         <legend class="float-none w-auto px-2">MQTT Status</legend>
-        <p>Messages are published with the retain flag to:</p>
+        <p>When MQTT reporting is enabled, messages are published with the retain flag to:</p>
         <p><code>[MQTTPrefix/]falcon/player/&lt;HostName&gt;/watchdog/status</code></p>
         <p>The JSON payload retains the fields <code>status</code>, <code>fails</code>, <code>uptime</code>, and <code>last_run</code>.</p>
         <p>Broker host, port, username, password, prefix, and player hostname are read from FPP's configured settings. Credentials are not stored in the plugin configuration or written to its log.</p>
