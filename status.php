@@ -106,15 +106,6 @@ if (file_exists($logFile)) {
                 }
             }
         }
-        $savedTargetIp = '192.168.153.62';
-        if (is_readable($pluginConfigFile)) {
-            foreach (file($pluginConfigFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $configLine) {
-                if (preg_match('/^\\s*TARGET_IP\\s*=\\s*"?([^"\\s]+)"?\\s*$/', $configLine, $targetMatch)) {
-                    $savedTargetIp = $targetMatch[1];
-                    break;
-                }
-            }
-        }
         ?>
         <div class="mb-3">
             <label class="form-label" for="TARGET_IP_SELECT">Target IP / Host</label>
