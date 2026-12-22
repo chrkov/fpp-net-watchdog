@@ -4,6 +4,21 @@ $mediaDir = dirname(__DIR__, 2);
 $stateFile = $mediaDir . '/plugindata/' . $pluginName . '/state.json';
 $logFile = $settings['logDirectory'] . '/plugin-' . $pluginName . '.log';
 
+// Read the saved enable setting so the UI reflects Disabled immediately,
+// even before the next once-per-minute watchdog run updates state.json.
+$pluginConfigDir = $settings['configDirectory'] ?? ($mediaDir . '/config');
+$pluginConfigFile = rtrim($pluginConfigDir, '/') . '/plugin.' . $pluginName;
+$watchdogEnabled = true;
+if (is_readable($pluginConfigFile)) {
+    $pluginConfigLines = file($pluginConfigFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    foreach ($pluginConfigLines as $configLine) {
+        if (preg_match('/^\\s*ENABLED\\s*=\\s*"?([01])"?\\s*$/', $configLine, $matches)) {
+            $watchdogEnabled = ($matches[1] === '1');
+            break;
+        }
+    }
+}
+
 $watchdogState = array();
 if (file_exists($stateFile)) {
     $decoded = json_decode(file_get_contents($stateFile), true);
@@ -15,6 +30,9 @@ if (file_exists($stateFile)) {
 // Format the stored ISO-8601 timestamp for the status page only.
 // Keep the original value in state.json and MQTT unchanged.
 $lastCheckRaw = (string)($watchdogState['last_run'] ?? '');
+if (!$watchdogEnabled) {
+    $watchdogState['status'] = 'disabled';
+}
 $lastCheckDisplay = 'Not yet run';
 if ($lastCheckRaw !== '') {
     try {
