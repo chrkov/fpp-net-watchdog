@@ -1,13 +1,21 @@
 #!/bin/bash
+set -e
+
+: "${FPPDIR:=/opt/fpp}"
+. "${FPPDIR}/scripts/common"
 
 PLUGIN_NAME="fpp-net-watchdog"
-PLUGIN_CONFIG="/home/fpp/media/config/plugin.${PLUGIN_NAME}"
+SCRIPT_PATH="${MEDIADIR}/plugins/${PLUGIN_NAME}/scripts/net-watchdog.sh"
 
-# Remove cron entry
-(crontab -l 2>/dev/null | grep -v "net-watchdog.sh") | crontab -
-rm -f /tmp/net_watchdog_fails
-
-# Preserve settings during plugin reinstall/upgrade; remove only on full uninstall
-if [ "${FPP_PLUGIN_REINSTALL}" != "1" ]; then
-    rm -f "${PLUGIN_CONFIG}"
+# Remove only this plugin's scheduled task. Safe to run repeatedly.
+if command -v crontab >/dev/null 2>&1; then
+    (crontab -l 2>/dev/null | grep -Fv '# fpp-net-watchdog' || true) | crontab -
 fi
+
+# Reinstall preserves operator configuration and watchdog state.
+if [ "${FPP_PLUGIN_REINSTALL:-0}" != "1" ]; then
+    rm -f "${CFGDIR}/plugin.${PLUGIN_NAME}"
+    rm -rf "${MEDIADIR}/plugindata/${PLUGIN_NAME}"
+fi
+
+exit 0

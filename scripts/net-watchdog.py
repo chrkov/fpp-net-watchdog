@@ -1,0 +1,185 @@
+#!/usr/bin/env python3
+"""Network & MQTT Watchdog runtime for FPP."""
+
+import datetime
+import json
+import os
+import re
+import subprocess
+import sys
+
+PLUGIN_NAME = "fpp-net-watchdog"
+DATA_DIR = os.path.join(os.environ.get("MEDIADIR", "/home/fpp/media"), "plugindata", PLUGIN_NAME)
+STATE_FILE = os.path.join(DATA_DIR, "state.json")
+LOG_FILE = os.path.join(os.environ.get("LOGDIR", "/home/fpp/media/logs"), "plugin-" + PLUGIN_NAME + ".log")
+
+
+def log(message):
+    timestamp = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+    try:
+        with open(LOG_FILE, "a", encoding="utf-8") as handle:
+            handle.write("{} {}\n".format(timestamp, message))
+    except OSError:
+        pass
+
+
+def read_state():
+    try:
+        with open(STATE_FILE, "r", encoding="utf-8") as handle:
+            state = json.load(handle)
+        if isinstance(state, dict):
+            return state
+    except (OSError, ValueError):
+        pass
+    return {}
+
+
+def write_state(state):
+    os.makedirs(DATA_DIR, mode=0o755, exist_ok=True)
+    temporary = STATE_FILE + ".tmp"
+    with open(temporary, "w", encoding="utf-8") as handle:
+        json.dump(state, handle, separators=(",", ":"))
+        handle.write("\n")
+    os.chmod(temporary, 0o644)
+    os.replace(temporary, STATE_FILE)
+
+
+def publish_status(status, fails, uptime, last_run):
+    host = os.environ.get("MQTT_HOST", "").strip()
+    if not host:
+        return
+
+    try:
+        import paho.mqtt.client as mqtt
+    except ImportError:
+        log("MQTT publish skipped: python3-paho-mqtt is not installed.")
+        return
+
+    port_text = os.environ.get("MQTT_PORT", "1883")
+    try:
+        port = int(port_text)
+        if port < 1 or port > 65535:
+            port = 1883
+    except ValueError:
+        port = 1883
+
+    prefix = os.environ.get("MQTT_PREFIX", "").strip().strip("/")
+    hostname = os.environ.get("HOST_NAME", "").strip() or "fpp"
+    hostname = re.sub(r"[^A-Za-z0-9_.-]", "_", hostname)
+    topic = "{}/falcon/player/{}/watchdog/status".format(prefix, hostname) if prefix else "falcon/player/{}/watchdog/status".format(hostname)
+
+    payload = json.dumps({
+        "status": status,
+        "fails": int(fails),
+        "uptime": int(uptime),
+        "last_run": last_run
+    }, separators=(",", ":"))
+
+    client = None
+    try:
+        client = mqtt.Client(client_id="{}-{}".format(PLUGIN_NAME, hostname), protocol=mqtt.MQTTv311)
+        username = os.environ.get("MQTT_USER", "")
+        password = os.environ.get("MQTT_PASSWORD", "")
+        if username or password:
+            client.username_pw_set(username or None, password or None)
+        client.connect(host, port, keepalive=10)
+        client.loop_start()
+        result = client.publish(topic, payload, qos=0, retain=True)
+        result.wait_for_publish(timeout=5)
+        if not result.is_published():
+            raise RuntimeError("MQTT publish timed out")
+    except Exception as exc:
+        # Do not include connection arguments or credentials in the log.
+        log("MQTT publish failed: {}".format(type(exc).__name__))
+    finally:
+        if client is not None:
+            try:
+                client.disconnect()
+                client.loop_stop()
+            except Exception:
+                pass
+
+
+def main():
+    enabled = os.environ.get("ENABLED", "1") == "1"
+    target = os.environ.get("TARGET_IP", "192.168.153.62")
+    try:
+        max_fails = max(2, min(60, int(os.environ.get("MAX_FAILS", "3"))))
+    except ValueError:
+        max_fails = 3
+    try:
+        min_uptime = max(60, min(3600, int(os.environ.get("MIN_UPTIME", "300"))))
+    except ValueError:
+        min_uptime = 300
+
+    try:
+        with open("/proc/uptime", "r", encoding="ascii") as handle:
+            uptime = int(float(handle.read().split()[0]))
+    except (OSError, ValueError, IndexError):
+        uptime = 0
+
+    now = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+    state = read_state()
+    previous_uptime = int(state.get("uptime", 0) or 0)
+    fails = int(state.get("fails", 0) or 0)
+    reboot_requested = bool(state.get("reboot_requested", False))
+
+    # A lower uptime means the device rebooted since the previous check.
+    if previous_uptime and uptime + 60 < previous_uptime:
+        fails = 0
+        reboot_requested = False
+
+    status = "ok"
+    request_reboot = False
+
+    if not enabled:
+        status = "disabled"
+    elif uptime < min_uptime:
+        status = "boot_grace"
+    elif reboot_requested:
+        status = "rebooting"
+        request_reboot = True
+    else:
+        try:
+            result = subprocess.run(
+                ["ping", "-c", "3", "-W", "2", target],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=10,
+                check=False
+            )
+            reachable = result.returncode == 0
+        except (OSError, subprocess.TimeoutExpired):
+            reachable = False
+
+        if reachable:
+            if fails:
+                status = "recovered"
+                log("Connectivity restored to {}.".format(target))
+            fails = 0
+            reboot_requested = False
+        else:
+            fails += 1
+            status = "degraded"
+            log("Ping to {} failed ({}/{}).".format(target, fails, max_fails))
+            if fails >= max_fails:
+                status = "rebooting"
+                reboot_requested = True
+                request_reboot = True
+                log("Failure threshold reached; requesting an FPP-managed reboot.")
+
+    state = {
+        "status": status,
+        "fails": fails,
+        "uptime": uptime,
+        "last_run": now,
+        "reboot_requested": reboot_requested
+    }
+    write_state(state)
+    publish_status(status, fails, uptime, now)
+
+    return 10 if request_reboot else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
