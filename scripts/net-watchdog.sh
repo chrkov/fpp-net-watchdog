@@ -31,7 +31,7 @@ MIN_UPTIME="$(read_plugin_setting MIN_UPTIME)"
 
 # Validate and bound values even if the plugin config was edited outside FPP.
 case "${TARGET_IP}" in
-    ""|*[!A-Za-z0-9.-]*) TARGET_IP="192.168.153.62" ;;
+    ""|*[!A-Za-z0-9.:-]*) TARGET_IP="192.168.153.62" ;;
 esac
 case "${MAX_FAILS}" in
     *[!0-9]*|"") MAX_FAILS=3 ;;
