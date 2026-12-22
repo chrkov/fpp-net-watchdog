@@ -13,11 +13,10 @@ if command -v crontab >/dev/null 2>&1; then
     (crontab -l 2>/dev/null | grep -Fv '# fpp-net-watchdog' || true) | crontab -
 fi
 
-# Reinstall preserves operator configuration and watchdog state.
-if [ "${FPP_PLUGIN_REINSTALL:-0}" != "1" ]; then
-    rm -f "${CFGDIR}/plugin.${PLUGIN_NAME}"
-    rm -rf "${MEDIADIR}/plugindata/${PLUGIN_NAME}"
-    rm -f "${WATCHDOG_LOG}"
-fi
+# Always remove all plugin-owned configuration, state, history, and logs.
+# This applies to every uninstall invocation, including reinstall workflows.
+rm -f "${CFGDIR}/plugin.${PLUGIN_NAME}"
+rm -rf "${MEDIADIR}/plugindata/${PLUGIN_NAME}"
+rm -f "${WATCHDOG_LOG}"
 
 exit 0
