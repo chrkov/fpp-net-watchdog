@@ -1,12 +1,50 @@
 {
+  "documentation": "https://github.com/FalconChristmas/fpp-plugin-Template/blob/master/PLUGININFO_FORMAT.md",
   "repoName": "fpp-net-watchdog",
   "name": "Network & MQTT Watchdog",
   "author": "chrkov",
-  "description": "Monitors network connectivity via ICMP ping, restarts network services on transient drops, reboots FPP on prolonged loss, and publishes retained status updates to FPP's configured MQTT broker.",
+  "description": "Checks a configured network target every minute, publishes retained health status to your FPP-configured MQTT broker, and asks FPP to reboot after repeated failures.",
   "homeURL": "https://github.com/chrkov/fpp-net-watchdog",
   "srcURL": "https://github.com/chrkov/fpp-net-watchdog.git",
   "bugURL": "https://github.com/chrkov/fpp-net-watchdog/issues",
   "allowUpdates": 1,
+  "releaseNotesStyle": "gitHistory",
+  "privacy": {
+    "summary": "Checks a network target and publishes watchdog status to your FPP-configured MQTT broker. After repeated failures, it asks FPP to reboot the player.",
+    "sends": [
+      {
+        "to": "the network target you configure",
+        "what": "ICMP reachability checks from this player",
+        "why": "to check whether the target is reachable",
+        "alwaysOn": true
+      },
+      {
+        "to": "your FPP-configured MQTT broker",
+        "what": "network status, failure count, uptime and player hostname",
+        "why": "to publish the watchdog status",
+        "alwaysOn": true
+      }
+    ],
+    "collects": [],
+    "sensors": [],
+    "remoteAccess": "none",
+    "systemChanges": [
+      {
+        "kind": "service",
+        "what": "Adds a once-per-minute root cron job and removes it on uninstall"
+      },
+      {
+        "kind": "reads-core-credentials",
+        "what": "Reads FPP's MQTT broker username and password to publish status"
+      },
+      {
+        "kind": "core-settings",
+        "what": "Sets FPP's rebootFlag after the configured failure threshold"
+      }
+    ],
+    "closedCode": false,
+    "other": "The watchdog's failure counter and last status are stored in plugindata/fpp-net-watchdog/state.json. Its only runtime log is plugin-fpp-net-watchdog.log."
+  },
   "versions": [
     {
       "minFPPVersion": "7.0",
@@ -14,5 +52,10 @@
       "branch": "main",
       "sha": ""
     }
-  ]
+  ],
+  "dependencies": {
+    "packages": [
+      "python3-paho-mqtt"
+    ]
+  }
 }

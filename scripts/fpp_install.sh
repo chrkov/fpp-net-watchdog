@@ -1,26 +1,41 @@
 #!/bin/bash
+set -e
+
+: "${FPPDIR:=/opt/fpp}"
+. "${FPPDIR}/scripts/common"
 
 PLUGIN_NAME="fpp-net-watchdog"
-PLUGIN_DIR="/home/fpp/media/plugins/${PLUGIN_NAME}"
-PLUGIN_CONFIG="/home/fpp/media/config/plugin.${PLUGIN_NAME}"
+PLUGIN_DIR="${MEDIADIR}/plugins/${PLUGIN_NAME}"
+PLUGIN_DATA_DIR="${MEDIADIR}/plugindata/${PLUGIN_NAME}"
 SCRIPT_PATH="${PLUGIN_DIR}/scripts/net-watchdog.sh"
 
-# Ensure mosquitto_pub is installed for MQTT status reporting
-if ! command -v mosquitto_pub >/dev/null 2>&1; then
-    sudo apt-get update && sudo apt-get install -y mosquitto-clients
+# FPP 10+ installs this declared dependency before running the installer.
+# FPP 7-9 ignore pluginInfo.json dependencies, so install the Debian package
+# here only on those older releases, and only when it is not already present.
+if [ "${FPPVERSION:-0}" -lt 100 ]; then
+    if ! python3 -c 'import paho.mqtt.client' >/dev/null 2>&1; then
+        apt-get update
+        apt-get install -y python3-paho-mqtt
+    fi
+else
+    python3 -c 'import paho.mqtt.client' || {
+        echo "Required dependency python3-paho-mqtt is missing; check pluginInfo.json dependencies."
+        exit 1
+    }
 fi
 
-chmod +x "${SCRIPT_PATH}"
+install -d -m 0755 "${PLUGIN_DATA_DIR}"
+chmod 0755 "${SCRIPT_PATH}"
 
-# Create default config if one does not already exist
-if [ ! -f "${PLUGIN_CONFIG}" ]; then
-    cat << 'EOF' > "${PLUGIN_CONFIG}"
-ENABLED="1"
-TARGET_IP="192.168.153.62"
-MAX_FAILS="3"
-MIN_UPTIME="300"
-EOF
+if ! command -v crontab >/dev/null 2>&1; then
+    echo "The crontab command is required by Network & MQTT Watchdog."
+    exit 1
 fi
 
-# Register 1-minute cron job (replacing any legacy standalone net-watchdog.sh entry)
-(crontab -l 2>/dev/null | grep -v "net-watchdog.sh"; echo "* * * * * ${SCRIPT_PATH}") | crontab -
+CRON_LINE="* * * * * ${SCRIPT_PATH} >/dev/null 2>&1 # fpp-net-watchdog"
+(
+    crontab -l 2>/dev/null | grep -Fv '# fpp-net-watchdog' || true
+    printf '%s\n' "${CRON_LINE}"
+) | crontab -
+
+echo "Network & MQTT Watchdog installed."

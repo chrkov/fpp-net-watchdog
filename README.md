@@ -1,15 +1,75 @@
-# Falcon Player (FPP): Network & MQTT Watchdog Plugin
+# FPP Network & MQTT Watchdog
 
-A native Falcon Player (FPP) plugin that monitors network reachability via ICMP ping, attempts a soft network service restart on transient drops, reboots FPP if connectivity cannot be restored, and publishes retained JSON status updates (including `last_run` timestamps) to FPP's configured MQTT broker.
+A Falcon Player (FPP) plugin that checks a configurable network target once per minute, publishes retained status messages to the MQTT broker configured in FPP, and asks FPP to reboot the player after repeated consecutive failures.
 
 ## Features
-- **Web UI Configuration (`Status/Control -> Network Watchdog`):** Enable/disable the watchdog, set `TARGET_IP`, `MAX_FAILS`, and `MIN_UPTIME`, trigger manual checks, and inspect logs directly in FPP.
-- **Boot Loop Protection:** Waits for `MIN_UPTIME` (default `300s`) after boot and requires `MAX_FAILS` (default `3`) consecutive failed checks before rebooting.
-- **Dynamic FPP MQTT Integration:** Automatically reads `MQTTHost`, `MQTTPort`, `MQTTUsername`, `MQTTPassword`, `MQTTPrefix`, and `HostName` from `/home/fpp/media/settings` and publishes to `[MQTTPrefix/]falcon/player/<HostName>/watchdog/status`.
-- **Upgrade Persistence:** Stores configuration in `/home/fpp/media/config/plugin.fpp-net-watchdog` and preserves settings across FPP upgrades and plugin reinstalls.
 
-## Installing on FPP
-Once pushed to GitHub, install the plugin on any FPP controller via SSH using the FPP CLI (or paste the raw `pluginInfo.json` URL into FPP's Plugin Manager):
-```bash
-sudo /opt/fpp/scripts/install_plugin https://raw.githubusercontent.com/chrkov/fpp-net-watchdog/main/pluginInfo.json
+- Enable or disable the watchdog from the FPP status menu.
+- Configure the ping target, consecutive failure threshold, and boot grace period.
+- Publishes retained JSON status to `[MQTTPrefix/]falcon/player/<HostName>/watchdog/status`.
+- Preserves the existing MQTT payload fields: `status`, `fails`, `uptime`, and `last_run`.
+- Uses FPP's `getSetting` helper to read the configured MQTT host, port, username, password, prefix, and hostname.
+- Uses FPP's `rebootFlag` setting for recovery. It never directly restarts networking, fppd, or the operating system.
+- Stores watchdog state in `plugindata/fpp-net-watchdog/` and writes runtime messages to FPP's managed `plugin-fpp-net-watchdog.log`.
+
+## Recovery behavior
+
+1. The watchdog waits for the configured boot grace period (default: 300 seconds).
+2. It pings the configured target.
+3. A successful ping clears the consecutive failure count.
+4. A failed ping increments the count and publishes `degraded`.
+5. When the count reaches `MAX_FAILS` (default: 3), the plugin publishes `rebooting` and sets FPP's `rebootFlag`. FPP then manages the reboot.
+
+The default target remains `192.168.153.62`. The default failure threshold remains 3 and the default boot grace period remains 300 seconds. Existing plugin settings are preserved during updates and reinstalls.
+
+## MQTT
+
+The plugin publishes retained status messages to:
+
 ```
+[MQTTPrefix/]falcon/player/<HostName>/watchdog/status
+```
+
+Example payload:
+
+```json
+{
+  "status": "ok",
+  "fails": 0,
+  "uptime": 86400,
+  "last_run": "2026-12-21T12:00:00-06:00"
+}
+```
+
+The MQTT username and password are passed to the Python MQTT client through its process environment, not as command-line arguments, and are never written to the plugin log.
+
+## Installation
+
+Install from FPP's Plugin Manager using this repository's `pluginInfo.json`, or use the FPP plugin installer:
+
+```bash
+/opt/fpp/scripts/install_plugin https://raw.githubusercontent.com/chrkov/fpp-net-watchdog/main/pluginInfo.json
+```
+
+The plugin uses Debian's `python3-paho-mqtt` package. It is declared in `pluginInfo.json` for FPP 10 and later; the installer provides the guarded apt fallback for older supported FPP releases.
+
+## Configuration
+
+Open **Status/Control → Network Watchdog**.
+
+| Setting | Default | Description |
+|---|---:|---|
+| Enable Watchdog | Enabled | Runs checks once per minute |
+| Target IP / Host | `192.168.153.62` | Address checked with ICMP ping |
+| Max Consecutive Failures | 3 | Requests an FPP-managed reboot at this count |
+| Boot Grace Period | 300 seconds | Minimum uptime before a reboot can be requested |
+
+The MQTT broker settings are taken from FPP's own configuration. No separate MQTT credentials are stored by this plugin.
+
+## Uninstall
+
+The uninstall script removes the watchdog's cron entry. A full uninstall also removes the plugin's own configuration and state; a reinstall preserves both.
+
+## Compatibility
+
+The metadata currently declares FPP 7.0 and later. Test on the specific FPP release and hardware before deploying to a production show controller.
