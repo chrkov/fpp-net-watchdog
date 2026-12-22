@@ -44,7 +44,7 @@ Example payload:
 }
 ```
 
-`last_reboot_request` is the estimated local date/time of the most recent system boot, calculated from Linux uptime and refreshed when the watchdog detects that uptime has reset. Existing installations without this field are initialized from the current uptime estimate. The MQTT username and password are passed to the Python MQTT client through its process environment, not as command-line arguments, and are never written to the plugin log.
+`last_reboot_request` is the local date/time when the plugin most recently attempted to send an FPP-managed reboot request. It is stored in persistent watchdog state, survives the resulting reboot, and remains null until the plugin requests a reboot. If FPP's reboot API call fails, the timestamp still records the attempt. The MQTT username and password are passed to the Python MQTT client through its process environment, not as command-line arguments, and are never written to the plugin log.
 
 ## Installation
 
