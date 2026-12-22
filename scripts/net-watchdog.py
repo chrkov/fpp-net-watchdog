@@ -76,25 +76,69 @@ def publish_status(status, fails, uptime, last_run):
     }, separators=(",", ":"))
 
     client = None
+    connected = __import__("threading").Event()
+    connection_result = {"code": None}
+
+    def on_connect(client, userdata, flags, reason_code, properties=None):
+        connection_result["code"] = int(reason_code)
+        connected.set()
+
     try:
-        client = mqtt.Client(client_id="{}-{}".format(PLUGIN_NAME, hostname), protocol=mqtt.MQTTv311)
+        # Explicitly use callback API v1 for compatibility with FPP's Paho
+        # package versions. The callback signature is stable across Paho 1.x/2.x.
+        callback_api = getattr(mqtt, "CallbackAPIVersion", None)
+        if callback_api is not None:
+            client = mqtt.Client(
+                callback_api_version=callback_api.VERSION1,
+                client_id="{}-{}".format(PLUGIN_NAME, hostname),
+                protocol=mqtt.MQTTv311
+            )
+        else:
+            client = mqtt.Client(
+                client_id="{}-{}".format(PLUGIN_NAME, hostname),
+                protocol=mqtt.MQTTv311
+            )
+
+        client.on_connect = on_connect
         username = os.environ.get("MQTT_USER", "")
         password = os.environ.get("MQTT_PASSWORD", "")
         if username or password:
             client.username_pw_set(username or None, password or None)
+
         client.connect(host, port, keepalive=10)
         client.loop_start()
+
+        if not connected.wait(timeout=10):
+            raise TimeoutError("MQTT connection acknowledgement timed out")
+        if connection_result["code"] != 0:
+            raise RuntimeError(
+                "MQTT broker rejected connection (code {})".format(
+                    connection_result["code"]
+                )
+            )
+
         result = client.publish(topic, payload, qos=0, retain=True)
         result.wait_for_publish(timeout=5)
         if not result.is_published():
-            raise RuntimeError("MQTT publish timed out")
+            raise TimeoutError("MQTT publish acknowledgement timed out")
+
     except Exception as exc:
-        # Do not include connection arguments or credentials in the log.
-        log("MQTT publish failed: {}".format(type(exc).__name__))
+        # Include the failure reason, but never expose configured credentials.
+        detail = str(exc)
+        for secret in (os.environ.get("MQTT_PASSWORD", ""), os.environ.get("MQTT_USER", "")):
+            if secret:
+                detail = detail.replace(secret, "[redacted]")
+        log("MQTT publish failed: {}{}".format(
+            type(exc).__name__,
+            ": {}".format(detail) if detail else ""
+        ))
     finally:
         if client is not None:
             try:
                 client.disconnect()
+            except Exception:
+                pass
+            try:
                 client.loop_stop()
             except Exception:
                 pass
