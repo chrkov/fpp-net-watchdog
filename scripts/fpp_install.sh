@@ -15,7 +15,7 @@ python3 -c 'import paho.mqtt.client' || {
     exit 1
 }
 
-# The scheduled watchdog check may run as root/ while the FPP web/API worker
+# The scheduled watchdog check may run as root while the FPP web/API worker
 # runs as fpp. Share only this plugin's state and log files with the fpp group.
 # The setgid bit keeps newly-created state files in the fpp group.
 install -d -m 2775 "${PLUGIN_DATA_DIR}"
