@@ -23,6 +23,12 @@ def log(message):
         pass
 
 
+def debug_log(message):
+    """Write verbose diagnostic details only when DEBUG_LOGGING is enabled."""
+    if os.environ.get("DEBUG_LOGGING", "0") == "1":
+        log("DEBUG: " + message)
+
+
 def read_state():
     try:
         with open(STATE_FILE, "r", encoding="utf-8") as handle:
@@ -148,6 +154,7 @@ def publish_status(status, fails, uptime, last_run):
         if username or password:
             client.username_pw_set(username or None, password or None)
 
+        debug_log("Connecting to MQTT broker {}:{}.".format(host, port))
         client.connect(host, port, keepalive=10)
         client.loop_start()
 
@@ -165,7 +172,7 @@ def publish_status(status, fails, uptime, last_run):
         if not result.is_published():
             raise TimeoutError("MQTT publish acknowledgement timed out")
 
-        log("MQTT status published successfully to {}.".format(topic))
+        debug_log("MQTT status published successfully to {}.".format(topic))
 
     except Exception as exc:
         # Include the failure reason, but never expose configured credentials.
@@ -208,6 +215,7 @@ def main():
         uptime = 0
 
     now = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+    debug_log("Starting watchdog check for target {}.".format(target))
     state = read_state()
     previous_uptime = int(state.get("uptime", 0) or 0)
     fails = int(state.get("fails", 0) or 0)
@@ -239,8 +247,10 @@ def main():
                 check=False
             )
             reachable = result.returncode == 0
-        except (OSError, subprocess.TimeoutExpired):
+            debug_log("Ping check for {} returned exit code {}.".format(target, result.returncode))
+        except (OSError, subprocess.TimeoutExpired) as exc:
             reachable = False
+            debug_log("Ping check for {} raised {}.".format(target, type(exc).__name__))
 
         if reachable:
             if fails or outage_started_at:
