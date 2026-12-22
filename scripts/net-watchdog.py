@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Network & MQTT Watchdog runtime for FPP."""
+"""FPP Network Watchdog runtime."""
 
 import datetime
 import json
