@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-: "${FPPDIR:=/opt/fpp}"
+FPPDIR="${FPPDIR:-/opt/fpp}"
 . "${FPPDIR}/scripts/common"
 
 PLUGIN_NAME="fpp-net-watchdog"
@@ -9,22 +9,13 @@ PLUGIN_DIR="${MEDIADIR}/plugins/${PLUGIN_NAME}"
 PLUGIN_DATA_DIR="${MEDIADIR}/plugindata/${PLUGIN_NAME}"
 SCRIPT_PATH="${PLUGIN_DIR}/scripts/net-watchdog.sh"
 
-# FPP 10+ installs this declared dependency before running the installer.
-# FPP 7-9 ignore pluginInfo.json dependencies, so install the Debian package
-# here only on those older releases, and only when it is not already present.
-if [ "${FPPVERSION:-0}" -lt 100 ]; then
-    if ! python3 -c 'import paho.mqtt.client' >/dev/null 2>&1; then
-        apt-get update
-        apt-get install -y python3-paho-mqtt
-    fi
-else
-    python3 -c 'import paho.mqtt.client' || {
-        echo "Required dependency python3-paho-mqtt is missing; check pluginInfo.json dependencies."
-        exit 1
-    }
-fi
+# FPP 10+ installs python3-paho-mqtt from dependencies.packages before this script runs.
+python3 -c 'import paho.mqtt.client' || {
+    echo "Required dependency python3-paho-mqtt is missing; verify pluginInfo.json dependencies."
+    exit 1
+}
 
-# The scheduled watchdog check may run as root while the FPP web/API worker
+# The scheduled watchdog check may run as root/ while the FPP web/API worker
 # runs as fpp. Share only this plugin's state and log files with the fpp group.
 # The setgid bit keeps newly-created state files in the fpp group.
 install -d -m 2775 "${PLUGIN_DATA_DIR}"
