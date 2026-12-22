@@ -165,6 +165,8 @@ def publish_status(status, fails, uptime, last_run):
         if not result.is_published():
             raise TimeoutError("MQTT publish acknowledgement timed out")
 
+        log("MQTT status published successfully to {}.".format(topic))
+
     except Exception as exc:
         # Include the failure reason, but never expose configured credentials.
         detail = str(exc)
