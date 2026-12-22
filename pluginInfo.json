@@ -1,0 +1,18 @@
+{
+  "repoName": "fpp-net-watchdog",
+  "name": "Network & MQTT Watchdog",
+  "author": "chrkov",
+  "description": "Monitors network connectivity via ICMP ping, restarts network services on transient drops, reboots FPP on prolonged loss, and publishes retained status updates to FPP's configured MQTT broker.",
+  "homeURL": "https://github.com/chrkov/fpp-net-watchdog",
+  "srcURL": "https://github.com/chrkov/fpp-net-watchdog.git",
+  "bugURL": "https://github.com/chrkov/fpp-net-watchdog/issues",
+  "allowUpdates": 1,
+  "versions": [
+    {
+      "minFPPVersion": "7.0",
+      "maxFPPVersion": "0",
+      "branch": "main",
+      "sha": ""
+    }
+  ]
+}
