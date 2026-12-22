@@ -11,6 +11,7 @@ A Falcon Player (FPP) plugin that checks a configurable network target once per 
 - Uses FPP's `getSetting` helper to read the configured MQTT host, port, username, password, prefix, and hostname.
 - Uses FPP's `rebootFlag` setting for recovery. It never directly restarts networking, fppd, or the operating system.
 - Stores watchdog state in `plugindata/fpp-net-watchdog/` and writes runtime messages to FPP's managed `plugin-fpp-net-watchdog.log`.
+- Keeps a persistent history of the most recent 100 ping failures, recovery events, and FPP-managed reboot requests, including outage duration when connectivity returns.
 - Provides plugin API actions for **Run Check Now** and **Clear Log** from the status page.
 
 ## Recovery behavior
@@ -21,7 +22,7 @@ A Falcon Player (FPP) plugin that checks a configurable network target once per 
 4. A failed ping increments the count and publishes `degraded`.
 5. When the count reaches `MAX_FAILS` (default: 3), the plugin publishes `rebooting` and sets FPP's `rebootFlag`. FPP then manages the reboot.
 
-The default target remains `192.168.153.62`. The default failure threshold remains 3 and the default boot grace period remains 300 seconds. Existing plugin settings are preserved during updates and reinstalls.
+Each failed ping is recorded as an individual event. When connectivity returns, a recovery event includes the estimated outage duration. The history is stored separately in `plugindata/fpp-net-watchdog/history.json`, survives plugin updates and log clearing, and can be cleared from the status page. It is independent of the current status and MQTT payload.\n\nThe default target remains `192.168.153.62`. The default failure threshold remains 3 and the default boot grace period remains 300 seconds. Existing plugin settings are preserved during updates and reinstalls.
 
 ## MQTT
 
