@@ -221,6 +221,13 @@ def main():
     fails = int(state.get("fails", 0) or 0)
     reboot_requested = bool(state.get("reboot_requested", False))
     outage_started_at = state.get("outage_started_at")
+    previous_status = state.get("status")
+
+    # Log enable/disable transitions once, rather than on every scheduled run.
+    if not enabled and previous_status != "disabled":
+        log("Watchdog disabled.")
+    elif enabled and previous_status == "disabled":
+        log("Watchdog enabled.")
 
     # A lower uptime means the device rebooted since the previous check.
     if previous_uptime and uptime + 60 < previous_uptime:
