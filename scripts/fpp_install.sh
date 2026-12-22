@@ -31,10 +31,12 @@ install -d -m 2775 "${PLUGIN_DATA_DIR}"
 chgrp fpp "${PLUGIN_DATA_DIR}"
 chmod 2775 "${PLUGIN_DATA_DIR}"
 
-if [ -f "${PLUGIN_DATA_DIR}/state.json" ]; then
-    chgrp fpp "${PLUGIN_DATA_DIR}/state.json"
-    chmod 0664 "${PLUGIN_DATA_DIR}/state.json"
-fi
+for DATA_FILE in state.json history.json history.json.lock; do
+    if [ -f "${PLUGIN_DATA_DIR}/${DATA_FILE}" ]; then
+        chgrp fpp "${PLUGIN_DATA_DIR}/${DATA_FILE}"
+        chmod 0664 "${PLUGIN_DATA_DIR}/${DATA_FILE}"
+    fi
+done
 
 # Pre-create the log as fpp-group writable so root-run cron and the fpp web
 # worker can both append to it without changing permissions on the shared
