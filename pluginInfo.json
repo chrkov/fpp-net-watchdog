@@ -1,7 +1,7 @@
 {
   "documentation": "https://github.com/FalconChristmas/fpp-plugin-Template/blob/master/PLUGININFO_FORMAT.md",
   "repoName": "fpp-net-watchdog",
-  "name": "Network & MQTT Watchdog",
+  "name": "FPP Network Watchdog",
   "author": "chrkov",
   "description": "Checks a configured network target every minute, publishes retained health status to your FPP-configured MQTT broker, and asks FPP to reboot after repeated failures.",
   "homeURL": "https://github.com/chrkov/fpp-net-watchdog",
