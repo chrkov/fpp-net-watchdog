@@ -1,4 +1,4 @@
-# FPP Network & MQTT Watchdog
+# FPP Network Watchdog
 
 A Falcon Player (FPP) plugin that checks a configurable network target once per minute, publishes retained status messages to the MQTT broker configured in FPP, and asks FPP to reboot the player after repeated consecutive failures.
 
