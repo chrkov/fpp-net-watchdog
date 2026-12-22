@@ -109,7 +109,7 @@ if (file_exists($logFile)) {
         ?>
         <div class="mb-3">
             <label class="form-label" for="TARGET_IP_SELECT">Target IP / Host</label>
-            <select class="form-select mb-2" id="TARGET_IP_SELECT">
+            <select class="form-select mb-2" id="TARGET_IP_SELECT" style="width: auto; max-width: 100%;">
                 <?php if (empty($detectedGateways)) { ?>
                     <option value="" disabled>No active default gateways detected</option>
                 <?php } else { foreach ($detectedGateways as $gatewayIp => $gatewayLabel) { ?>
