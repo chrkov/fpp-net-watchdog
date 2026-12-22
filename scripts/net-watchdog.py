@@ -40,7 +40,7 @@ def write_state(state):
     with open(temporary, "w", encoding="utf-8") as handle:
         json.dump(state, handle, separators=(",", ":"))
         handle.write("\n")
-    os.chmod(temporary, 0o644)
+    os.chmod(temporary, 0o664)
     os.replace(temporary, STATE_FILE)
 
 
