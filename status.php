@@ -118,7 +118,8 @@ if (file_exists($logFile)) {
                 <option value="__custom__">Custom IP / Host...</option>
             </select>
             <div id="watchdogCustomTarget" class="mt-2">
-                <?php PrintSettingTextSaved('TARGET_IP', 0, 0, 253, 32, $pluginName, '192.168.153.62', '', '', 'text', array('regex' => '^[A-Za-z0-9][A-Za-z0-9.:-]*$|^[0-9A-Fa-f:]+
+                <?php PrintSettingTextSaved('TARGET_IP', 0, 0, 253, 32, $pluginName, '192.168.153.62', '', '', 'text', array('regex' => '^[A-Za-z0-9][A-Za-z0-9.:-]*$|^[0-9A-Fa-f:]+$', 'regexDesc' => 'Enter an IP address or hostname using letters, numbers, dots and hyphens.')); ?>
+            </div>
         <div class="mb-3">
             <label class="form-label" for="MAX_FAILS">Max Consecutive Failures</label>
             <?php PrintSettingTextSaved('MAX_FAILS', 0, 0, 60, 2, $pluginName, '3', '', '', 'number', array('step' => 1)); ?>
