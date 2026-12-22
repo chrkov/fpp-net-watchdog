@@ -59,6 +59,11 @@ if (file_exists($logFile)) {
             <div class="form-text">When disabled, watchdog checks and FPP-managed recovery continue normally; only MQTT publishing is skipped.</div>
         </div>
         <div class="mb-3">
+            <label class="form-label" for="DEBUG_LOGGING">Debug Logging</label>
+            <?php PrintSettingCheckbox('Debug Logging', 'DEBUG_LOGGING', 0, 0, '1', '0', $pluginName, '', 0, ''); ?>
+            <div class="form-text">When enabled, record diagnostic details and successful MQTT publish messages. Errors and warnings are always logged.</div>
+        </div>
+        <div class="mb-3">
             <label class="form-label" for="TARGET_IP">Target IP / Host</label>
             <?php PrintSettingTextSaved('TARGET_IP', 0, 0, 253, 32, $pluginName, '192.168.153.62', '', '', 'text', array('regex' => '^[A-Za-z0-9][A-Za-z0-9.:-]*$|^[0-9A-Fa-f:]+$', 'regexDesc' => 'Enter an IP address or hostname using letters, numbers, dots and hyphens.')); ?>
             <div class="form-text">Gateway, router, or another reliable network target.</div>
