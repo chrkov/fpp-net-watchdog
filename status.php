@@ -30,7 +30,7 @@ if (file_exists($logFile)) {
         </div>
         <div class="mb-3">
             <label class="form-label" for="TARGET_IP">Target IP / Host</label>
-            <?php PrintSettingTextSaved('TARGET_IP', 0, 0, 253, 32, $pluginName, '192.168.153.62', '', '', 'text', array('regex' => '^[A-Za-z0-9][A-Za-z0-9.-]*$', 'regexDesc' => 'Enter an IP address or hostname using letters, numbers, dots and hyphens.')); ?>
+            <?php PrintSettingTextSaved('TARGET_IP', 0, 0, 253, 32, $pluginName, '192.168.153.62', '', '', 'text', array('regex' => '^[A-Za-z0-9][A-Za-z0-9.:-]*$|^[0-9A-Fa-f:]+$', 'regexDesc' => 'Enter an IP address or hostname using letters, numbers, dots and hyphens.')); ?>
             <div class="form-text">Gateway, router, or another reliable network target.</div>
         </div>
         <div class="mb-3">
