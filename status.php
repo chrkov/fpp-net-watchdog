@@ -1,6 +1,6 @@
 <?php
 $pluginName = isset($plugin) ? $plugin : 'fpp-net-watchdog';
-$mediaDir = dirname($settings['configDirectory']);
+$mediaDir = dirname(__DIR__, 2);
 $stateFile = $mediaDir . '/plugindata/' . $pluginName . '/state.json';
 $logFile = $settings['logDirectory'] . '/plugin-' . $pluginName . '.log';
 
