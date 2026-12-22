@@ -70,7 +70,7 @@ Open **Status/Control → Network Watchdog**.
 | Enable Watchdog | Enabled | Runs checks once per minute |
 | Enable MQTT Reporting | Enabled | Publishes retained status to FPP-configured MQTT; disabling it does not affect watchdog checks or recovery |
 | Debug Logging | Disabled | Adds diagnostic details, including successful MQTT publish messages, to the plugin log; errors and warnings remain logged regardless |
-| Target IP / Host | `192.168.153.62` | Address checked with ICMP ping |
+| Target IP / Host | `192.168.153.62` | Select a detected static or DHCP default gateway, or enter a custom IP address/hostname |
 | Max Consecutive Failures | 3 | Requests an FPP-managed reboot at this count |
 | Boot Grace Period | 300 seconds | Minimum uptime before a reboot can be requested |
 
