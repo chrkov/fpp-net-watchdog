@@ -1,0 +1,38 @@
+name: Validate plugin
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - template-compliance
+
+permissions:
+  contents: read
+
+jobs:
+  syntax-and-metadata:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+
+      - name: Validate plugin metadata
+        run: python3 -m json.tool pluginInfo.json > /dev/null
+
+      - name: Check shell syntax
+        run: bash -n scripts/fpp_install.sh scripts/fpp_uninstall.sh scripts/net-watchdog.sh
+
+      - name: Check Python syntax
+        run: python3 -m py_compile scripts/net-watchdog.py
+
+      - name: Check PHP syntax
+        run: |
+          php -l status.php
+          php -l about.php
+          php -l menu.inc
