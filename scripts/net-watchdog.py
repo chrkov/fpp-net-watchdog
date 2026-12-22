@@ -44,6 +44,41 @@ def write_state(state):
     os.replace(temporary, STATE_FILE)
 
 
+
+def record_history(event_type, target, fails, timestamp, duration=None):
+    """Append a bounded event history without disturbing current watchdog state."""
+    history_file = os.path.join(DATA_DIR, "history.json")
+    lock_file = history_file + ".lock"
+    os.makedirs(DATA_DIR, mode=0o755, exist_ok=True)
+    try:
+        import fcntl
+        with open(lock_file, "a", encoding="utf-8") as lock_handle:
+            fcntl.flock(lock_handle.fileno(), fcntl.LOCK_EX)
+            try:
+                try:
+                    with open(history_file, "r", encoding="utf-8") as handle:
+                        events = json.load(handle)
+                    if not isinstance(events, list):
+                        events = []
+                except (OSError, ValueError):
+                    events = []
+                event = {"timestamp": timestamp, "type": event_type,
+                         "target": target, "fails": int(fails)}
+                if duration is not None:
+                    event["duration_seconds"] = max(0, int(duration))
+                events = (events + [event])[-100:]
+                temporary = history_file + ".tmp"
+                with open(temporary, "w", encoding="utf-8") as handle:
+                    json.dump(events, handle, separators=(",", ":"))
+                    handle.write("\\n")
+                os.chmod(temporary, 0o664)
+                os.replace(temporary, history_file)
+            finally:
+                fcntl.flock(lock_handle.fileno(), fcntl.LOCK_UN)
+    except OSError as exc:
+        log("Unable to record history event: {}".format(type(exc).__name__))
+
+
 def publish_status(status, fails, uptime, last_run):
     if os.environ.get("ENABLE_MQTT", "1") != "1":
         return
@@ -170,6 +205,7 @@ def main():
     previous_uptime = int(state.get("uptime", 0) or 0)
     fails = int(state.get("fails", 0) or 0)
     reboot_requested = bool(state.get("reboot_requested", False))
+    outage_started_at = state.get("outage_started_at")
 
     # A lower uptime means the device rebooted since the previous check.
     if previous_uptime and uptime + 60 < previous_uptime:
@@ -200,19 +236,32 @@ def main():
             reachable = False
 
         if reachable:
-            if fails:
+            if fails or outage_started_at:
                 status = "recovered"
+                duration = None
+                if outage_started_at:
+                    try:
+                        started = datetime.datetime.fromisoformat(outage_started_at)
+                        duration = int((datetime.datetime.now(started.tzinfo) - started).total_seconds())
+                    except (TypeError, ValueError):
+                        duration = None
+                record_history("recovery", target, 0, now, duration)
                 log("Connectivity restored to {}.".format(target))
             fails = 0
             reboot_requested = False
+            outage_started_at = None
         else:
+            if not outage_started_at:
+                outage_started_at = now
             fails += 1
             status = "degraded"
+            record_history("failure", target, fails, now)
             log("Ping to {} failed ({}/{}).".format(target, fails, max_fails))
             if fails >= max_fails:
                 status = "rebooting"
                 reboot_requested = True
                 request_reboot = True
+                record_history("reboot_requested", target, fails, now)
                 log("Failure threshold reached; requesting an FPP-managed reboot.")
 
     state = {
@@ -220,7 +269,8 @@ def main():
         "fails": fails,
         "uptime": uptime,
         "last_run": now,
-        "reboot_requested": reboot_requested
+        "reboot_requested": reboot_requested,
+        "outage_started_at": outage_started_at
     }
     write_state(state)
     publish_status(status, fails, uptime, now)
