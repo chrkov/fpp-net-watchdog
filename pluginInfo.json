@@ -35,7 +35,7 @@
       },
       {
         "kind": "privilege",
-        "what": "Sets the watchdog plugindata directory to group fpp with setgid and group-write permissions, and grants group-write access to its state files and dedicated log; fpp_uninstall.sh reverts this by deleting the plugin-owned directory and log"
+        "what": "Grants the fpp group write access and setgid inheritance on plugindata/fpp-net-watchdog (chmod 2775); uninstall removes the directory"
       },
       {
         "kind": "reads-core-credentials",
@@ -61,5 +61,6 @@
     "packages": [
       "python3-paho-mqtt"
     ]
-  }
+  },
+  "iconURL": "https://raw.githubusercontent.com/chrkov/fpp-net-watchdog/main/icon.png"
 }
