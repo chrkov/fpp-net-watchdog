@@ -45,6 +45,9 @@ def write_state(state):
 
 
 def publish_status(status, fails, uptime, last_run):
+    if os.environ.get("ENABLE_MQTT", "1") != "1":
+        return
+
     host = os.environ.get("MQTT_HOST", "").strip()
     if not host:
         return
