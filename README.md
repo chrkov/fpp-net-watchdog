@@ -68,13 +68,13 @@ Open **Status/Control → Network Watchdog**.
 | Setting | Default | Description |
 |---|---:|---|
 | Enable Watchdog | Enabled | Runs checks once per minute |
-| Enable MQTT Reporting | Enabled | Publishes retained status to FPP-configured MQTT; disabling it does not affect watchdog checks or recovery |
+| Enable MQTT Reporting | Disabled | Publishes retained status to FPP-configured MQTT; disabling it does not affect watchdog checks or recovery |
 | Debug Logging | Disabled | Adds diagnostic details, including successful MQTT publish messages, to the plugin log; errors and warnings remain logged regardless |
 | Target IP / Host | `192.168.153.62` | Select a detected static or DHCP default gateway, or enter a custom IP address/hostname |
 | Max Consecutive Failures | 3 | Requests an FPP-managed reboot at this count |
 | Boot Grace Period | 300 seconds | Minimum uptime before a reboot can be requested |
 
-The MQTT broker settings are taken from FPP's own configuration. No separate MQTT credentials are stored by this plugin. MQTT reporting is enabled by default to preserve existing behavior and can be disabled independently of the watchdog.
+The MQTT broker settings are taken from FPP's own configuration. No separate MQTT credentials are stored by this plugin. MQTT reporting is disabled by default and can be enabled independently of the watchdog. Existing saved MQTT settings are preserved; only new or unset configurations default to disabled.
 
 ## Uninstall
 
