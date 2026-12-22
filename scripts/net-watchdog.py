@@ -71,7 +71,7 @@ def record_history(event_type, target, fails, timestamp, duration=None):
                 temporary = history_file + ".tmp"
                 with open(temporary, "w", encoding="utf-8") as handle:
                     json.dump(events, handle, separators=(",", ":"))
-                    handle.write("\\n")
+                    handle.write("\n")
                 os.chmod(temporary, 0o664)
                 os.replace(temporary, history_file)
             finally:
