@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-: "${FPPDIR:=/opt/fpp}"
+FPPDIR="${FPPDIR:-/opt/fpp}"
 . "${FPPDIR}/scripts/common"
 
 PLUGIN_NAME="fpp-net-watchdog"
@@ -10,7 +10,8 @@ WATCHDOG_LOG="${LOGDIR}/plugin-${PLUGIN_NAME}.log"
 
 # Remove only this plugin's scheduled task. Safe to run repeatedly.
 if command -v crontab >/dev/null 2>&1; then
-    (crontab -l 2>/dev/null | grep -Fv '# fpp-net-watchdog' || true) | crontab -
+    CRON_MARKER="# fpp-net-watchdog"
+    (crontab -l 2>/dev/null | grep -Fv "${CRON_MARKER}" || true) | crontab -
 fi
 
 # Always remove all plugin-owned configuration, state, history, and logs.
