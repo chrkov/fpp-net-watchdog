@@ -56,6 +56,10 @@ The plugin adds two POST endpoints under FPP's plugin API: `/api/plugin/fpp-net-
 
 The plugin uses Debian's `python3-paho-mqtt` package. It is declared in `pluginInfo.json` for FPP 10 and later; the installer provides the guarded apt fallback for older supported FPP releases.
 
+## Updating
+
+When installed from this GitHub repository, FPP tracks the branch declared in `pluginInfo.json` (currently `main`). Use **Check for Updates** in FPP's Plugins page to refresh the available-commit check, then use the plugin's **Update** action if FPP reports an update. A successful check with no available updates means the installed commit already matches the selected branch; a new repository commit is required before another update can be offered.
+
 ## Configuration
 
 Open **Status/Control → Network Watchdog**.
