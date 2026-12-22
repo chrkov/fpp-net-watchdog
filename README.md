@@ -81,4 +81,4 @@ The uninstall script removes the watchdog's cron entry. A full uninstall also re
 
 ## Compatibility
 
-The metadata currently declares FPP 7.0 and later. Test on the specific FPP release and hardware before deploying to a production show controller.
+The plugin supports **FPP 10.0 and later**. FPP 10.0+ is required because the plugin declares its `python3-paho-mqtt` dependency through FPP's plugin metadata. Test on the specific FPP release and hardware before deploying to a production show controller.
