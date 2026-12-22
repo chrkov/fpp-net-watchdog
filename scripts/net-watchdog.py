@@ -116,7 +116,6 @@ def publish_status(status, fails, uptime, last_run, last_reboot_request):
     payload = json.dumps({
         "status": status,
         "fails": int(fails),
-        "uptime": int(uptime),
         "last_run": last_run,
         "last_reboot_request": last_reboot_request
     }, separators=(",", ":"))
