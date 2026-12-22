@@ -1,6 +1,7 @@
 <?php
 $pluginName = isset($plugin) ? $plugin : 'fpp-net-watchdog';
-$mediaDir = dirname($settings['configDirectory']);
+// status.php lives in media/plugins/<plugin>; resolve media from that stable location.
+$mediaDir = dirname(__DIR__, 2);
 $stateFile = $mediaDir . '/plugindata/' . $pluginName . '/state.json';
 $logFile = $settings['logDirectory'] . '/plugin-' . $pluginName . '.log';
 
