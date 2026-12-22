@@ -11,6 +11,7 @@ A Falcon Player (FPP) plugin that checks a configurable network target once per 
 - Uses FPP's `getSetting` helper to read the configured MQTT host, port, username, password, prefix, and hostname.
 - Uses FPP's `rebootFlag` setting for recovery. It never directly restarts networking, fppd, or the operating system.
 - Stores watchdog state in `plugindata/fpp-net-watchdog/` and writes runtime messages to FPP's managed `plugin-fpp-net-watchdog.log`.
+- Provides plugin API actions for **Run Check Now** and **Clear Log** from the status page.
 
 ## Recovery behavior
 
@@ -50,6 +51,8 @@ Install from FPP's Plugin Manager using this repository's `pluginInfo.json`, or 
 ```bash
 /opt/fpp/scripts/install_plugin https://raw.githubusercontent.com/chrkov/fpp-net-watchdog/main/pluginInfo.json
 ```
+
+The plugin adds two POST endpoints under FPP's plugin API: `/api/plugin/fpp-net-watchdog/run-check` and `/api/plugin/fpp-net-watchdog/clear-log`. FPP's REST API does not provide authentication by default; restrict access to the FPP web interface/API to trusted networks. The Run Check Now endpoint can lead to a reboot when the configured failure threshold is already met.
 
 The plugin uses Debian's `python3-paho-mqtt` package. It is declared in `pluginInfo.json` for FPP 10 and later; the installer provides the guarded apt fallback for older supported FPP releases.
 
