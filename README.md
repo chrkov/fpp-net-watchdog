@@ -4,7 +4,7 @@ A Falcon Player (FPP) plugin that checks a configurable network target once per 
 
 ## Features
 
-- Enable or disable the watchdog and MQTT reporting independently from the FPP status menu.
+- Enable or disable the watchdog, MQTT reporting, and optional debug logging independently from the FPP status menu.
 - Configure the ping target, consecutive failure threshold, and boot grace period.
 - Publishes retained JSON status to `[MQTTPrefix/]falcon/player/<HostName>/watchdog/status`.
 - Preserves the existing MQTT payload fields: `status`, `fails`, `uptime`, and `last_run`.
@@ -69,6 +69,7 @@ Open **Status/Control → Network Watchdog**.
 |---|---:|---|
 | Enable Watchdog | Enabled | Runs checks once per minute |
 | Enable MQTT Reporting | Enabled | Publishes retained status to FPP-configured MQTT; disabling it does not affect watchdog checks or recovery |
+| Debug Logging | Disabled | Adds diagnostic details, including successful MQTT publish messages, to the plugin log; errors and warnings remain logged regardless |
 | Target IP / Host | `192.168.153.62` | Address checked with ICMP ping |
 | Max Consecutive Failures | 3 | Requests an FPP-managed reboot at this count |
 | Boot Grace Period | 300 seconds | Minimum uptime before a reboot can be requested |
