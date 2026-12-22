@@ -7,7 +7,7 @@ A Falcon Player (FPP) plugin that checks a configurable network target once per 
 - Enable or disable the watchdog, MQTT reporting, and optional debug logging independently from the FPP status menu.
 - Configure the ping target, consecutive failure threshold, and boot grace period.
 - Publishes retained JSON status to `[MQTTPrefix/]falcon/player/<HostName>/watchdog/status`.
-- Publishes `last_reboot_request` in the retained MQTT status payload, alongside `status`, `fails`, `uptime`, and `last_run`.
+- Publishes `last_reboot_request` in the retained MQTT status payload, alongside `status`, `fails`, and `last_run`.
 - Uses FPP's `getSetting` helper to read the configured MQTT host, port, username, password, prefix, and hostname.
 - Sets FPP's `rebootFlag` indicator and invokes FPP's supported system reboot API to initiate recovery; it does not issue a direct Linux reboot command.
 - Stores watchdog state in `plugindata/fpp-net-watchdog/` and writes runtime messages to FPP's managed `plugin-fpp-net-watchdog.log`.
@@ -38,13 +38,12 @@ Example payload:
 {
   "status": "ok",
   "fails": 0,
-  "uptime": 86400,
   "last_run": "2026-12-21T12:00:00-06:00",
   "last_reboot_request": "2026-12-20T12:00:00-06:00"
 }
 ```
 
-`last_reboot_request` is the local date/time when the plugin most recently attempted to send an FPP-managed reboot request. It is stored in persistent watchdog state, survives the resulting reboot, and remains null until the plugin requests a reboot. If FPP's reboot API call fails, the timestamp still records the attempt. The MQTT username and password are passed to the Python MQTT client through its process environment, not as command-line arguments, and are never written to the plugin log.
+`last_reboot_request` is the local date/time when the plugin most recently attempted to send an FPP-managed reboot request. It is stored in persistent watchdog state, survives the resulting reboot, and remains null until the plugin requests a reboot. If FPP's reboot API call fails, the timestamp still records the attempt. Uptime is still tracked internally for boot-grace and reboot-detection logic, but it is not included in MQTT messages. The MQTT username and password are passed to the Python MQTT client through its process environment, not as command-line arguments, and are never written to the plugin log.
 
 ## Installation
 
