@@ -53,6 +53,7 @@ def record_history(event_type, target, fails, timestamp, duration=None):
     try:
         import fcntl
         with open(lock_file, "a", encoding="utf-8") as lock_handle:
+            os.chmod(lock_file, 0o664)
             fcntl.flock(lock_handle.fileno(), fcntl.LOCK_EX)
             try:
                 try:
