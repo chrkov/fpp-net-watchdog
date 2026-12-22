@@ -43,6 +43,11 @@ if (file_exists($logFile)) {
             <?php PrintSettingCheckbox('Enable Watchdog', 'ENABLED', 0, 0, '1', '0', $pluginName, '', 1, 'Run network and MQTT status checks once per minute.'); ?>
         </div>
         <div class="mb-3">
+            <label class="form-label" for="ENABLE_MQTT">Enable MQTT Reporting</label>
+            <?php PrintSettingCheckbox('Enable MQTT Reporting', 'ENABLE_MQTT', 0, 0, '1', '0', $pluginName, '', 1, 'Publish retained watchdog status messages to the MQTT broker configured in FPP.'); ?>
+            <div class="form-text">When disabled, watchdog checks and FPP-managed recovery continue normally; only MQTT publishing is skipped.</div>
+        </div>
+        <div class="mb-3">
             <label class="form-label" for="TARGET_IP">Target IP / Host</label>
             <?php PrintSettingTextSaved('TARGET_IP', 0, 0, 253, 32, $pluginName, '192.168.153.62', '', '', 'text', array('regex' => '^[A-Za-z0-9][A-Za-z0-9.:-]*$|^[0-9A-Fa-f:]+$', 'regexDesc' => 'Enter an IP address or hostname using letters, numbers, dots and hyphens.')); ?>
             <div class="form-text">Gateway, router, or another reliable network target.</div>
