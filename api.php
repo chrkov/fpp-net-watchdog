@@ -92,7 +92,7 @@ function fppnetwatchdogClearHistory() {
         return json(array('success' => false, 'message' => 'Unable to lock watchdog history.'));
     }
 
-    $success = file_put_contents($historyFile, "[]\\n") !== false;
+    $success = file_put_contents($historyFile, "[]\n") !== false;
     flock($lockHandle, LOCK_UN);
     fclose($lockHandle);
 
