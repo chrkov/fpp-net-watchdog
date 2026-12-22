@@ -87,7 +87,7 @@ def record_history(event_type, target, fails, timestamp, duration=None):
 
 
 def publish_status(status, fails, uptime, last_run, last_reboot_request):
-    if os.environ.get("ENABLE_MQTT", "1") != "1":
+    if os.environ.get("ENABLE_MQTT", "0") != "1":
         return
 
     host = os.environ.get("MQTT_HOST", "").strip()
