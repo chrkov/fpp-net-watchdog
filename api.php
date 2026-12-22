@@ -15,6 +15,11 @@ function getEndpointsfppnetwatchdog() {
             'method' => 'POST',
             'endpoint' => 'clear-log',
             'callback' => 'fppnetwatchdogClearLog'
+        ),
+        array(
+            'method' => 'POST',
+            'endpoint' => 'clear-history',
+            'callback' => 'fppnetwatchdogClearHistory'
         )
     );
 }
@@ -69,4 +74,30 @@ function fppnetwatchdogClearLog() {
     }
 
     return json(array('success' => true, 'message' => 'Watchdog log cleared.'));
+}
+
+
+/** Clear only the structured failure/recovery history. */
+function fppnetwatchdogClearHistory() {
+    global $settings;
+
+    $mediaDir = dirname($settings['configDirectory']);
+    $historyFile = $mediaDir . '/plugindata/fpp-net-watchdog/history.json';
+    $lockFile = $historyFile . '.lock';
+    $lockHandle = fopen($lockFile, 'c');
+    if ($lockHandle === false || !flock($lockHandle, LOCK_EX)) {
+        if (is_resource($lockHandle)) {
+            fclose($lockHandle);
+        }
+        return json(array('success' => false, 'message' => 'Unable to lock watchdog history.'));
+    }
+
+    $success = file_put_contents($historyFile, "[]\\n") !== false;
+    flock($lockHandle, LOCK_UN);
+    fclose($lockHandle);
+
+    return json(array(
+        'success' => $success,
+        'message' => $success ? 'Failure history cleared.' : 'Unable to clear failure history.'
+    ));
 }
