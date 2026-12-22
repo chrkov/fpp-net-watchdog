@@ -20,11 +20,14 @@ read_plugin_setting() {
 }
 
 ENABLED="$(read_plugin_setting ENABLED)"
+ENABLE_MQTT="$(read_plugin_setting ENABLE_MQTT)"
 TARGET_IP="$(read_plugin_setting TARGET_IP)"
 MAX_FAILS="$(read_plugin_setting MAX_FAILS)"
 MIN_UPTIME="$(read_plugin_setting MIN_UPTIME)"
 
 [ -n "${ENABLED}" ] || ENABLED="1"
+[ -n "${ENABLE_MQTT}" ] || ENABLE_MQTT="1"
+[ "${ENABLE_MQTT}" = "1" ] || ENABLE_MQTT="0"
 [ -n "${TARGET_IP}" ] || TARGET_IP="192.168.153.62"
 [ -n "${MAX_FAILS}" ] || MAX_FAILS="3"
 [ -n "${MIN_UPTIME}" ] || MIN_UPTIME="300"
@@ -55,7 +58,7 @@ HOST_NAME="$(getSetting HostName)"
 [ -n "${MQTT_PORT}" ] || MQTT_PORT="1883"
 [ -n "${HOST_NAME}" ] || HOST_NAME="$(hostname)"
 
-export ENABLED TARGET_IP MAX_FAILS MIN_UPTIME
+export ENABLED ENABLE_MQTT TARGET_IP MAX_FAILS MIN_UPTIME
 export MQTT_HOST MQTT_PORT MQTT_USER MQTT_PASSWORD="${MQTT_PASS}"
 export MQTT_PREFIX HOST_NAME LOGDIR MEDIADIR
 
