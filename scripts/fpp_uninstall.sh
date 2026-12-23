@@ -11,7 +11,7 @@ WATCHDOG_LOG="${LOGDIR}/plugin-${PLUGIN_NAME}.log"
 # Remove only this plugin's scheduled task. Safe to run repeatedly.
 if command -v crontab >/dev/null 2>&1; then
     # Remove the exact marker used by scripts/fpp_install.sh from root's crontab.
-    (crontab -l 2>/dev/null | grep -Fv '# fpp-net-watchdog' || true) | crontab -
+    (crontab -l 2>/dev/null | grep -vF '# fpp-net-watchdog' || true) | crontab -
 fi
 
 # Always remove all plugin-owned configuration, state, history, and logs.
