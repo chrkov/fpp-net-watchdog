@@ -35,7 +35,7 @@
       },
       {
         "kind": "privilege",
-        "what": "Grants the fpp group write access and setgid inheritance on plugindata/fpp-net-watchdog (chmod 2775); uninstall removes the directory"
+        "what": "Grants fpp-group write access and setgid inheritance (chmod 2775); no setuid/capabilities; uninstall removes this directory."
       },
       {
         "kind": "reads-core-credentials",
