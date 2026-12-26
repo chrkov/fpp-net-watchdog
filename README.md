@@ -26,7 +26,7 @@ A Falcon Player (FPP) plugin that checks a configurable network target once per 
 4. A failed ping increments the count and publishes `degraded`.
 5. When the count reaches `MAX_FAILS` (default: 3), the plugin publishes `rebooting`, sets FPP's `rebootFlag` indicator, and calls FPP's supported `POST /api/system/reboot` endpoint to initiate the operating-system reboot. The flag by itself only indicates that a reboot is required; it does not initiate one.
 
-Each failed ping is recorded as an individual event. When connectivity returns, a recovery event includes the estimated outage duration. The history is stored separately in `plugindata/fpp-net-watchdog/history.json`, survives plugin updates and log clearing, and can be cleared from the status page. It is independent of the current status and MQTT payload.\n\nThe default target remains `192.168.153.62`. The default failure threshold remains 3 and the default boot grace period remains 300 seconds. Existing plugin settings are preserved during updates and reinstalls.
+Each failed ping is recorded as an individual event. When connectivity returns, a recovery event includes the estimated outage duration. The history is stored separately in `plugindata/fpp-net-watchdog/history.json`, survives plugin updates and log clearing, and can be cleared from the status page. It is independent of the current status and MQTT payload.\n\nThere is no default target and the watchdog is disabled on a fresh installation. A target must be selected or entered and the watchdog must be explicitly enabled before any ping checks or reboot recovery can occur. Existing plugin settings are preserved during reinstall, including a disabled state and a previously selected target.
 
 ## MQTT
 
@@ -71,10 +71,10 @@ Open **Status/Control → Network Watchdog**.
 
 | Setting | Default | Description |
 |---|---:|---|
-| Enable Watchdog | Enabled | Runs checks once per minute |
+| Enable Watchdog | Disabled | Must be explicitly enabled before monitoring or reboot recovery can occur |
 | Enable MQTT Reporting | Disabled | Publishes retained status to FPP-configured MQTT; disabling it does not affect watchdog checks or recovery |
 | Debug Logging | Disabled | Adds diagnostic details, including successful MQTT publish messages, to the plugin log; errors and warnings remain logged regardless |
-| Target IP / Host | `192.168.153.62` | Select a detected static or DHCP default gateway, or enter a custom IP address/hostname |
+| Target IP / Host | Not configured | Select a detected static or DHCP default gateway, or enter a custom IP address/hostname; no target is preselected |
 | Max Consecutive Failures | 3 | Requests an FPP-managed reboot at this count |
 | Boot Grace Period | 300 seconds | Minimum uptime before a reboot can be requested |
 
@@ -82,7 +82,7 @@ The MQTT broker settings are taken from FPP's own configuration. No separate MQT
 
 ## Uninstall
 
-The uninstall script removes the watchdog's cron entry. A full uninstall also removes the plugin configuration file, all watchdog state and history under `plugindata/fpp-net-watchdog/`, and the dedicated `plugin-fpp-net-watchdog.log` file. Every invocation of the uninstall script removes the configuration, state, history, and log, including when FPP invokes it as part of a reinstall.
+The uninstall script removes the watchdog's cron entry. A full uninstall also removes the plugin configuration file, all watchdog state and history under `plugindata/fpp-net-watchdog/`, and the dedicated `plugin-fpp-net-watchdog.log` file. The uninstall script preserves the plugin configuration so FPP Reinstall cannot reset a user-disabled watchdog or erase the selected target. It removes runtime state, history, and the dedicated log. A fresh installation starts disabled with no target configured.
 
 ## Compatibility
 
