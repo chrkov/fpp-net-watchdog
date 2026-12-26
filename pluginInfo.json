@@ -43,7 +43,7 @@
       }
     ],
     "closedCode": false,
-    "other": "The watchdog's failure counter and last status are stored in plugindata/fpp-net-watchdog/state.json; its failure history is stored in plugindata/fpp-net-watchdog/history.json. Its only runtime log is plugin-fpp-net-watchdog.log. The status page exposes three POST actions through the FPP plugin REST API: Run Check Now (which can request an FPP-managed reboot when the failure threshold is reached), Clear Log, and Clear History. FPP's REST API does not provide authentication by default; protect access to the FPP interface/API using trusted network controls."
+    "other": "The watchdog's failure counter and last status are stored in plugindata/fpp-net-watchdog/state.json; its failure history is stored in plugindata/fpp-net-watchdog/history.json. Its only runtime log is plugin-fpp-net-watchdog.log. The status page exposes three POST actions through the FPP plugin REST API: Run Check Now (an isolated reachability test that records a separate manual result without changing scheduled failure counters or requesting a reboot), Clear Log, and Clear History. FPP's REST API does not provide authentication by default; protect access to the FPP interface/API using trusted network controls."
   },
   "versions": [
     {
