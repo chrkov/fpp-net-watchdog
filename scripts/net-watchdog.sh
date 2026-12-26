@@ -26,6 +26,7 @@ read_plugin_setting() {
 ENABLED="$(read_plugin_setting ENABLED)"
 ENABLE_MQTT="$(read_plugin_setting ENABLE_MQTT)"
 DEBUG_LOGGING="$(read_plugin_setting DEBUG_LOGGING)"
+MANUAL_CHECK="${MANUAL_CHECK:-0}"
 TARGET_IP="$(read_plugin_setting TARGET_IP)"
 MAX_FAILS="$(read_plugin_setting MAX_FAILS)"
 MIN_UPTIME="$(read_plugin_setting MIN_UPTIME)"
@@ -60,7 +61,7 @@ MQTT_PREFIX="$(getSetting MQTTPrefix)"
 HOST_NAME="$(getSetting HostName)"
 [ -n "${HOST_NAME}" ] || HOST_NAME="$(hostname)"
 
-export ENABLED ENABLE_MQTT DEBUG_LOGGING TARGET_IP MAX_FAILS MIN_UPTIME
+export ENABLED ENABLE_MQTT DEBUG_LOGGING MANUAL_CHECK TARGET_IP MAX_FAILS MIN_UPTIME
 export MQTT_PREFIX HOST_NAME LOGDIR MEDIADIR
 
 set +e
