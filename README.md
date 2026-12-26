@@ -56,11 +56,7 @@ Example payload:
 
 ## Installation
 
-Install from FPP's Plugin Manager using this repository's `pluginInfo.json`, or use the FPP plugin installer:
-
-```bash
-/opt/fpp/scripts/install_plugin https://raw.githubusercontent.com/chrkov/fpp-net-watchdog/main/pluginInfo.json
-```
+Install **FPP Network Watchdog** through **FPP's Plugin Manager**. Open the Plugins page, find the plugin in the available plugins list, and select its install action. Installation instructions are intentionally limited to the Plugin Manager; do not pass the `pluginInfo.json` URL to the command-line `install_plugin` script.
 
 The plugin adds three POST endpoints under FPP's plugin API: `/api/plugin/fpp-net-watchdog/run-check`, `/api/plugin/fpp-net-watchdog/clear-log`, and `/api/plugin/fpp-net-watchdog/clear-history`. FPP's REST API does not provide authentication by default; restrict access to the FPP web interface/API to trusted networks. The Run Check Now endpoint can lead to a reboot when the configured failure threshold is already met.
 
