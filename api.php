@@ -25,9 +25,8 @@ function getEndpointsfppnetwatchdog() {
 }
 
 /**
- * Run the same watchdog entry point used by cron. If the configured
- * failure threshold is met, the wrapper requests recovery through
- * FPP's rebootFlag setting.
+ * Run an isolated manual reachability check. It never changes watchdog
+ * counters or requests recovery.
  */
 function fppnetwatchdogRunCheck() {
     global $settings;
@@ -40,7 +39,8 @@ function fppnetwatchdogRunCheck() {
 
     $output = array();
     $exitCode = 0;
-    exec('/bin/bash ' . escapeshellarg($script) . ' 2>&1', $output, $exitCode);
+    exec('MANUAL_CHECK=1 /bin/bash ' . escapeshellarg($script) . ' 2>&1', $output, $exitCode);
+    $manualResult = json_decode(implode("\n", $output), true);
 
     $mediaDir = dirname($settings['configDirectory']);
     $stateFile = $mediaDir . '/plugindata/fpp-net-watchdog/state.json';
@@ -54,7 +54,10 @@ function fppnetwatchdogRunCheck() {
 
     return json(array(
         'success' => ($exitCode === 0),
-        'message' => ($exitCode === 0) ? 'Watchdog check completed.' : 'Watchdog script returned an error.',
+        'message' => ($exitCode === 0 && is_array($manualResult))
+            ? ($manualResult['message'] ?? 'Manual check completed.')
+            : 'Manual check failed to run.',
+        'manual_result' => is_array($manualResult) ? $manualResult : null,
         'state' => $state,
         'output' => implode("\n", $output)
     ));
