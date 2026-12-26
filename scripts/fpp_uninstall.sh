@@ -16,7 +16,9 @@ HOST_NAME="$(getSetting HostName 2>/dev/null || true)"
 HOST_NAME="$(printf '%s' "${HOST_NAME}" | sed 's/[^A-Za-z0-9_.-]/_/g')"
 
 MQTT_PREFIX="$(printf '%s' "${MQTT_PREFIX}" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
-MQTT_PREFIX="${MQTT_PREFIX#/}"
+while [ "${MQTT_PREFIX#/}" != "${MQTT_PREFIX}" ]; do
+    MQTT_PREFIX="${MQTT_PREFIX#/}"
+done
 while [ "${MQTT_PREFIX%/}" != "${MQTT_PREFIX}" ]; do
     MQTT_PREFIX="${MQTT_PREFIX%/}"
 done
