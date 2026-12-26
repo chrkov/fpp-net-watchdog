@@ -36,3 +36,11 @@ Initial versioned release of FPP Network Watchdog.
 
 - Fix over-escaped PHP regular expressions that prevented the status page from detecting saved `ENABLED` and `TARGET_IP` settings after upgrades or reinstalls.
 - Stop treating `192.168.153.62` as inherently unconfigured; it is valid when explicitly selected by the user.
+
+
+## 1.0.4 - 2026-12-26
+
+### Fixes
+
+- Clear the retained MQTT watchdog status during uninstall by publishing an empty retained message through FPP's configured MQTT connection.
+- Treat MQTT cleanup as best-effort so an unavailable FPP API or broker does not prevent uninstall from completing.
