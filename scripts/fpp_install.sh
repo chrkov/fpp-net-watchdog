@@ -9,12 +9,6 @@ PLUGIN_DIR="${MEDIADIR}/plugins/${PLUGIN_NAME}"
 PLUGIN_DATA_DIR="${MEDIADIR}/plugindata/${PLUGIN_NAME}"
 SCRIPT_PATH="${PLUGIN_DIR}/scripts/net-watchdog.sh"
 
-# FPP 10+ installs python3-paho-mqtt from dependencies.packages before this script runs.
-python3 -c 'import paho.mqtt.client' || {
-    echo "Required dependency python3-paho-mqtt is missing; verify pluginInfo.json dependencies."
-    exit 1
-}
-
 # Migrate the old implicit default target. It was never an operator-selected target.
 # Clear it and disable the watchdog so an upgrade/reinstall cannot trigger a reboot loop.
 PLUGIN_CONFIG="${CFGDIR}/plugin.${PLUGIN_NAME}"
