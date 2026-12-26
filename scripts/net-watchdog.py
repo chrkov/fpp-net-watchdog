@@ -7,6 +7,7 @@ import os
 import re
 import subprocess
 import sys
+from urllib.request import Request, urlopen
 
 PLUGIN_NAME = "fpp-net-watchdog"
 DATA_DIR = os.path.join(os.environ.get("MEDIADIR", "/home/fpp/media"), "plugindata", PLUGIN_NAME)
@@ -105,7 +106,7 @@ def publish_status(status, fails, uptime, last_run, last_reboot_request):
     # Ask FPP to publish through its already-configured MQTT connection.
     # This keeps broker authentication and TLS/CA handling inside FPP.
     request_data = json.dumps([topic, payload, "true"]).encode("utf-8")
-    request = __import__("urllib.request", fromlist=["Request"]).Request(
+    request = Request(
         "http://127.0.0.1/api/command/MQTT",
         data=request_data,
         headers={"Content-Type": "application/json"},
@@ -113,7 +114,7 @@ def publish_status(status, fails, uptime, last_run, last_reboot_request):
     )
 
     try:
-        with __import__("urllib.request", fromlist=["urlopen"]).urlopen(request, timeout=10) as response:
+        with urlopen(request, timeout=10) as response:
             response_body = response.read().decode("utf-8", errors="replace").strip()
             if response.status < 200 or response.status >= 300:
                 raise RuntimeError("FPP MQTT command returned HTTP {}".format(response.status))
