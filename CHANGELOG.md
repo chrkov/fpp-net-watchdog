@@ -9,7 +9,7 @@ Initial versioned release of FPP Network Watchdog.
 - Requests recovery through FPP's supported reboot API after repeated failures.
 - Includes configurable watchdog behavior, debug logging, status-page actions, and persistent failure history.
 
-## 1.0.1 - Unreleased
+## 1.0.1 - 2026-12-26
 
 - Disable the watchdog by default and require an explicitly configured target before checks or reboot recovery can run.
 - Remove the built-in target address.
