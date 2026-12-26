@@ -19,3 +19,13 @@ Initial versioned release of FPP Network Watchdog.
 - Updated the status page and configuration defaults to reflect the disabled, no-target starting state.
 - Preserve the plugin configuration file during uninstall/reinstall so an FPP reinstall cannot silently restore defaults, erase a custom target, or re-enable the watchdog.
 - Added an upgrade migration that clears the previous implicit default target and disables the watchdog for existing installations.
+
+## 1.0.2 - 2026-12-26
+
+### MQTT reporting
+
+- Route retained watchdog status publishing through FPP's `POST /api/command/MQTT` command using the topic, JSON payload, and retain arguments.
+- Reuse FPP's existing MQTT connection so broker authentication, TLS, and CA certificate validation follow FPP's MQTT settings.
+- Stop reading FPP's MQTT username and password; the plugin now reads only the non-secret topic prefix and hostname needed to build the status topic.
+- Remove the `python3-paho-mqtt` package dependency and installer check.
+- Remove the `reads-core-credentials` privacy declaration; the MQTT broker remains listed as a destination for status messages.
