@@ -10,7 +10,7 @@
   "allowUpdates": 1,
   "releaseNotesStyle": "gitHistory",
   "privacy": {
-    "summary": "Checks a network target and publishes watchdog status to your FPP-configured MQTT broker. After repeated failures, it asks FPP to reboot the player.",
+    "summary": "Checks a network target and asks FPP to publish watchdog status through its configured MQTT connection. After repeated failures, it asks FPP to reboot the player.",
     "sends": [
       {
         "to": "the network target you configure",
@@ -21,7 +21,7 @@
       {
         "to": "your FPP-configured MQTT broker",
         "what": "watchdog status, failure count, last check, reboot-request timestamp and player hostname",
-        "why": "to publish watchdog status when MQTT reporting is enabled in the plugin settings",
+        "why": "to ask FPP to publish watchdog status when MQTT reporting is enabled in the plugin settings",
         "alwaysOn": false
       }
     ],
@@ -36,10 +36,6 @@
       {
         "kind": "privilege",
         "what": "Grants fpp-group write access and setgid inheritance (chmod 2775); no setuid/capabilities; uninstall removes this directory."
-      },
-      {
-        "kind": "reads-core-credentials",
-        "what": "Reads FPP's MQTT broker username and password to publish status"
       },
       {
         "kind": "core-settings",
@@ -57,10 +53,5 @@
       "sha": ""
     }
   ],
-  "dependencies": {
-    "packages": [
-      "python3-paho-mqtt"
-    ]
-  },
   "iconURL": "https://raw.githubusercontent.com/chrkov/fpp-net-watchdog/main/icon.png"
 }
