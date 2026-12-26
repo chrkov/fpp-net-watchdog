@@ -30,18 +30,18 @@ TARGET_IP="$(read_plugin_setting TARGET_IP)"
 MAX_FAILS="$(read_plugin_setting MAX_FAILS)"
 MIN_UPTIME="$(read_plugin_setting MIN_UPTIME)"
 
-[ -n "${ENABLED}" ] || ENABLED="1"
+[ -n "${ENABLED}" ] || ENABLED="0"
 [ -n "${ENABLE_MQTT}" ] || ENABLE_MQTT="0"
 [ "${ENABLE_MQTT}" = "1" ] || ENABLE_MQTT="0"
 [ -n "${DEBUG_LOGGING}" ] || DEBUG_LOGGING="0"
 [ "${DEBUG_LOGGING}" = "1" ] || DEBUG_LOGGING="0"
-[ -n "${TARGET_IP}" ] || TARGET_IP="192.168.153.62"
+[ -n "${TARGET_IP}" ] || TARGET_IP=""
 [ -n "${MAX_FAILS}" ] || MAX_FAILS="3"
 [ -n "${MIN_UPTIME}" ] || MIN_UPTIME="300"
 
 # Validate and bound values even if the plugin config was edited outside FPP.
 case "${TARGET_IP}" in
-    ""|*[!A-Za-z0-9.:-]*) TARGET_IP="192.168.153.62" ;;
+    *[!A-Za-z0-9.:-]*) TARGET_IP="" ;;
 esac
 case "${MAX_FAILS}" in
     *[!0-9]*|"") MAX_FAILS=3 ;;
