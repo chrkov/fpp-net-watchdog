@@ -197,8 +197,8 @@ def publish_status(status, fails, uptime, last_run, last_reboot_request):
 
 
 def main():
-    enabled = os.environ.get("ENABLED", "1") == "1"
-    target = os.environ.get("TARGET_IP", "192.168.153.62")
+    enabled = os.environ.get("ENABLED", "0") == "1"
+    target = os.environ.get("TARGET_IP", "").strip()
     try:
         max_fails = max(2, min(60, int(os.environ.get("MAX_FAILS", "3"))))
     except ValueError:
@@ -243,6 +243,13 @@ def main():
 
     if not enabled:
         status = "disabled"
+    elif not target:
+        status = "not_configured"
+        if previous_status != "not_configured":
+            log("Watchdog not configured; choose a target and enable the watchdog before monitoring can begin.")
+        fails = 0
+        reboot_requested = False
+        outage_started_at = None
     elif uptime < min_uptime:
         status = "boot_grace"
     elif reboot_requested:
