@@ -64,3 +64,11 @@ Initial versioned release of FPP Network Watchdog.
 - Make reboot requests strictly per-check transient actions: a request can be generated only immediately after that check observes a failed target ping.
 - Stop persisting/replaying the `reboot_requested` flag, so stale state cannot trigger a reboot on a later check after network recovery.
 - Preserve the bounded reboot-attempt counter across detected boots; reset it only after a successful target ping.
+
+
+## 1.0.7 - 2026-12-26
+
+### Compatibility
+
+- Raise the minimum supported FPP version from 10.0 to 10.3 because recovery uses `POST /api/system/reboot`, which is not available before FPP 10.3.
+- Align the declared Plugin Manager compatibility with the actual reboot API requirement so unsupported versions are not offered the plugin.
