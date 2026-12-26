@@ -1,6 +1,6 @@
 # FPP Network Watchdog
 
-**Current release: 1.0.9**
+**Current repository version: 1.0.9**
 
 See [CHANGELOG.md](CHANGELOG.md) for release history. The plugin's release version is tracked in the repository's `VERSION` file; FPP compatibility is declared separately in `pluginInfo.json`.
 
@@ -48,7 +48,8 @@ Example payload:
   "status": "ok",
   "fails": 0,
   "last_run": "2026-12-21T12:00:00-06:00",
-  "last_reboot_request": "2026-12-20T12:00:00-06:00",\n  "target_ip": "192.168.1.1"
+  "last_reboot_request": "2026-12-20T12:00:00-06:00",
+  "target_ip": "192.168.1.1"
 }
 ```
 
