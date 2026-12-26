@@ -13,9 +13,9 @@ $watchdogTargetConfigured = false;
 if (is_readable($pluginConfigFile)) {
     $pluginConfigLines = file($pluginConfigFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
     foreach ($pluginConfigLines as $configLine) {
-        if (preg_match('/^\\s*ENABLED\\s*=\\s*"?([01])"?\\s*$/', $configLine, $matches)) {
+        if (preg_match('/^\s*ENABLED\s*=\s*"?([01])"?\s*$/', $configLine, $matches)) {
             $watchdogEnabled = ($matches[1] === '1');
-        } elseif (preg_match('/^\\s*TARGET_IP\\s*=\\s*"?([^"]*)"?\\s*$/', $configLine, $matches)) {
+        } elseif (preg_match('/^\s*TARGET_IP\s*=\s*"?([^"]*)"?\s*$/', $configLine, $matches)) {
             $watchdogTargetConfigured = (trim($matches[1]) !== '' && trim($matches[1]) !== '');
         }
     }
@@ -91,13 +91,13 @@ if (file_exists($logFile)) {
         $routeLines = array();
         exec('ip -4 route show default 2>/dev/null', $routeLines);
         foreach ($routeLines as $routeLine) {
-            if (preg_match('/(?:^|\\s)via\\s+(\\d{1,3}(?:\\.\\d{1,3}){3})(?:\\s|$)/', $routeLine, $gatewayMatch)) {
+            if (preg_match('/(?:^|\s)via\s+(\\d{1,3}(?:\\.\\d{1,3}){3})(?:\s|$)/', $routeLine, $gatewayMatch)) {
                 $gatewayIp = $gatewayMatch[1];
                 if (filter_var($gatewayIp, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
                     $interface = 'unknown';
                     $routeType = 'Static';
-                    if (preg_match('/(?:^|\\s)dev\\s+(\\S+)/', $routeLine, $interfaceMatch)) $interface = $interfaceMatch[1];
-                    if (preg_match('/(?:^|\\s)proto\\s+(\\S+)/', $routeLine, $protocolMatch) && strtolower($protocolMatch[1]) === 'dhcp') $routeType = 'DHCP';
+                    if (preg_match('/(?:^|\s)dev\s+(\\S+)/', $routeLine, $interfaceMatch)) $interface = $interfaceMatch[1];
+                    if (preg_match('/(?:^|\s)proto\s+(\\S+)/', $routeLine, $protocolMatch) && strtolower($protocolMatch[1]) === 'dhcp') $routeType = 'DHCP';
                     $detectedGateways[$gatewayIp] = $gatewayIp . ' (' . $interface . ' - ' . $routeType . ')';
                 }
             }
