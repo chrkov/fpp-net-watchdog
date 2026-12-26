@@ -85,7 +85,9 @@ def record_history(event_type, target, fails, timestamp, duration=None):
                 if duration is not None:
                     event["duration_seconds"] = max(0, int(duration))
                 events = (events + [event])[-100:]
-                temporary = history_file + ".tmp"
+                # A per-process temporary avoids reusing a stale file that
+                # may have been created by the other runner and have a different owner.
+                temporary = history_file + ".tmp.{}".format(os.getpid())
                 with open(temporary, "w", encoding="utf-8") as handle:
                     json.dump(events, handle, separators=(",", ":"))
                     handle.write("\n")
