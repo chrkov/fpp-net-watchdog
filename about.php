@@ -1,22 +1,24 @@
 <div class="container-fluid px-0">
     <fieldset class="border rounded p-3 mb-3">
-        <legend class="float-none w-auto px-2">Network &amp; MQTT Watchdog Help</legend>
-        <p>This plugin checks a network target once per minute. MQTT status reporting can be enabled or disabled independently in the plugin settings.</p>
+        <legend class="float-none w-auto px-2">FPP Network Watchdog Help</legend>
+        <p>This plugin checks a configured network target once per minute when the watchdog is enabled. MQTT status reporting can be enabled or disabled independently in the plugin settings.</p>
         <h5>Recovery sequence</h5>
         <ol>
             <li>Wait for the configured boot grace period.</li>
-            <li>Ping the configured target.</li>
-            <li>Clear the consecutive failure count when connectivity returns.</li>
-            <li>After the configured number of consecutive failures, publish <code>rebooting</code> and set FPP's <code>rebootFlag</code>.</li>
+            <li>Ping the configured target and track consecutive failures.</li>
+            <li>When the failure threshold is reached, query FPP's playback status. Recovery proceeds only when FPP reports that the player is exactly <code>idle</code>; active playback or an unavailable status endpoint prevents a reboot.</li>
+            <li>Immediately before rebooting, check playback status again. If the player is no longer confirmed idle, cancel the reboot.</li>
+            <li>Set FPP's <code>rebootFlag</code> and call FPP's <code>POST /api/system/reboot</code> endpoint to request the operating-system reboot.</li>
         </ol>
-        <p>The plugin does not restart NetworkManager, networking, fppd, or the operating system directly. FPP handles the reboot request.</p>
+        <p>Recovery is limited to three reboot attempts per outage. The attempt counter survives system reboots and resets after the configured target responds to a ping. The plugin does not restart NetworkManager, networking, or fppd directly; it requests the reboot through FPP's supported API.</p>
+        <p>A fresh installation has no default target and the watchdog is disabled. Select or enter a target and explicitly enable the watchdog before checks or recovery can occur.</p>
     </fieldset>
     <fieldset class="border rounded p-3">
         <legend class="float-none w-auto px-2">MQTT Status</legend>
         <p>When MQTT reporting is enabled, messages are published with the retain flag to:</p>
         <p><code>[MQTTPrefix/]falcon/player/&lt;HostName&gt;/watchdog/status</code></p>
-        <p>The JSON payload retains the fields <code>status</code>, <code>fails</code>, <code>uptime</code>, and <code>last_run</code>.</p>
-        <p>Broker host, port, username, password, prefix, and player hostname are read from FPP's configured settings. Credentials are not stored in the plugin configuration or written to its log.</p>
+        <p>The JSON payload contains <code>status</code>, <code>fails</code>, <code>last_run</code>, and <code>last_reboot_request</code>. It does not include uptime.</p>
+        <p>Broker host, port, username, password, prefix, and player hostname are read from FPP's configured settings. Credentials are not stored in the plugin configuration or written to its log. FPP handles broker authentication and TLS settings.</p>
     </fieldset>
     <fieldset class="border rounded p-3 mt-3">
         <legend class="float-none w-auto px-2">Project Information</legend>
