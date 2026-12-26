@@ -18,7 +18,7 @@
         <legend class="float-none w-auto px-2">MQTT Status</legend>
         <p>When MQTT reporting is enabled, messages are published with the retain flag to:</p>
         <p><code>[MQTTPrefix/]falcon/player/&lt;HostName&gt;/watchdog/status</code></p>
-        <p>The JSON payload contains <code>status</code>, <code>fails</code>, <code>last_run</code>, and <code>last_reboot_request</code>. It does not include uptime.</p>
+        <p>The JSON payload contains <code>status</code>, <code>fails</code>, <code>last_run</code>, <code>last_reboot_request</code>, and <code>target_ip</code> (the configured ping target; an empty string if no target is configured). It does not include uptime.</p>
         <p>Broker host, port, username, password, prefix, and player hostname are read from FPP's configured settings. Credentials are not stored in the plugin configuration or written to its log. FPP handles broker authentication and TLS settings.</p>
     </fieldset>
     <fieldset class="border rounded p-3 mt-3">
