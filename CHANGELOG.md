@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.8 - 2026-12-26
+
+### Manual checks and history reliability
+
+- Make **Run Check Now** an isolated reachability test that records a separate result without changing scheduled failure counters, clearing an outage, or requesting a reboot.
+- Make shared history locking work for both root-run cron checks and checks launched by the FPP web worker; do not attempt to change permissions on a lock file owned by the other user.
+
+
 ## 1.0.0 - 2026-12-22
 
 Initial versioned release of FPP Network Watchdog.
