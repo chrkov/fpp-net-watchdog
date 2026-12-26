@@ -54,3 +54,13 @@ Initial versioned release of FPP Network Watchdog.
 - Limit recovery to 3 reboot attempts per outage, preserving the counter across system reboots and resetting it only after the target responds to a ping.
 - Keep checking the target after the reboot limit is reached, without requesting further reboots until connectivity is restored.
 - Display a clear reboot warning directly below the Enable Watchdog switch and document the playback guard and retry limit.
+
+
+## 1.0.6 - 2026-12-26
+
+### Recovery reliability
+
+- Detect operating-system restarts by comparing Linux `/proc/sys/kernel/random/boot_id` values instead of relying on an uptime-difference threshold.
+- Make reboot requests strictly per-check transient actions: a request can be generated only immediately after that check observes a failed target ping.
+- Stop persisting/replaying the `reboot_requested` flag, so stale state cannot trigger a reboot on a later check after network recovery.
+- Preserve the bounded reboot-attempt counter across detected boots; reset it only after a successful target ping.
