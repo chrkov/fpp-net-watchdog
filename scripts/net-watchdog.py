@@ -87,6 +87,22 @@ def record_history(event_type, target, fails, timestamp, duration=None):
         log("Unable to record history event: {}".format(type(exc).__name__))
 
 
+def player_is_idle():
+    """Return (is_idle, status_name); fail closed if FPP status is unavailable."""
+    request = Request("http://127.0.0.1/api/fppd/status", method="GET")
+    try:
+        with urlopen(request, timeout=3) as response:
+            status_data = json.loads(response.read().decode("utf-8"))
+        status_name = str(status_data.get("status_name", "")).strip().lower()
+        return status_name == "idle", status_name or "unknown"
+    except Exception as exc:
+        debug_log("Unable to confirm FPP playback status: {}: {}".format(type(exc).__name__, str(exc)))
+        return False, "unknown"
+
+
+MAX_REBOOT_ATTEMPTS = 3
+
+
 def publish_status(status, fails, uptime, last_run, last_reboot_request):
     if os.environ.get("ENABLE_MQTT", "0") != "1":
         return
@@ -148,6 +164,7 @@ def main():
     previous_uptime = int(state.get("uptime", 0) or 0)
     fails = int(state.get("fails", 0) or 0)
     reboot_requested = bool(state.get("reboot_requested", False))
+    reboot_attempts = max(0, int(state.get("reboot_attempts", 0) or 0))
     outage_started_at = state.get("outage_started_at")
     previous_status = state.get("status")
     # This records when the plugin last attempted to request an FPP-managed
@@ -162,8 +179,10 @@ def main():
 
     # A lower uptime means the device rebooted since the previous check.
     if previous_uptime and uptime + 60 < previous_uptime:
-        fails = 0
+        # Preserve failures and reboot attempts across boots. Only a successful
+        # ping proves recovery and resets the bounded reboot-attempt counter.
         reboot_requested = False
+        log("Detected a system reboot; preserving outage and reboot-attempt counters.")
 
     status = "ok"
     request_reboot = False
@@ -179,9 +198,6 @@ def main():
         outage_started_at = None
     elif uptime < min_uptime:
         status = "boot_grace"
-    elif reboot_requested:
-        status = "rebooting"
-        request_reboot = True
     else:
         try:
             result = subprocess.run(
@@ -211,6 +227,9 @@ def main():
                 log("Connectivity restored to {}.".format(target))
             fails = 0
             reboot_requested = False
+            if reboot_attempts:
+                log("Target reachable again; resetting reboot-attempt counter (was {}).".format(reboot_attempts))
+            reboot_attempts = 0
             outage_started_at = None
         else:
             if not outage_started_at:
@@ -220,15 +239,32 @@ def main():
             record_history("failure", target, fails, now)
             log("Ping to {} failed ({}/{}).".format(target, fails, max_fails))
             if fails >= max_fails:
-                status = "rebooting"
-                reboot_requested = True
-                request_reboot = True
-                record_history("reboot_requested", target, fails, now)
-                log("Failure threshold reached; requesting an FPP-managed reboot.")
+                if reboot_attempts >= MAX_REBOOT_ATTEMPTS:
+                    status = "reboot_limit_reached"
+                    reboot_requested = False
+                    if previous_status != status:
+                        log("Reboot limit reached ({} attempts). No more reboots will be requested until the target responds.".format(MAX_REBOOT_ATTEMPTS))
+                else:
+                    idle, player_status = player_is_idle()
+                    if idle:
+                        status = "rebooting"
+                        reboot_requested = True
+                        request_reboot = True
+                        reboot_attempts += 1
+                        record_history("reboot_requested", target, fails, now)
+                        log("Failure threshold reached; requesting FPP-managed reboot attempt {}/{}.".format(reboot_attempts, MAX_REBOOT_ATTEMPTS))
+                    else:
+                        status = "deferred_playing" if player_status != "unknown" else "playback_status_unavailable"
+                        reboot_requested = False
+                        if previous_status != status:
+                            if player_status == "unknown":
+                                log("Reboot deferred: unable to confirm that the player is idle. No reboot will be requested.")
+                            else:
+                                log("Reboot deferred: FPP player status is '{}'. The show will not be interrupted.".format(player_status))
 
     if request_reboot:
-        # The shell wrapper immediately sends the FPP reboot API request.
-        # Persist this timestamp so it survives the resulting reboot.
+        # The shell wrapper rechecks playback status immediately before asking
+        # FPP to reboot. Persist this timestamp and attempt count across boots.
         last_reboot_request = now
 
     state = {
@@ -238,6 +274,7 @@ def main():
         "last_run": now,
         "last_reboot_request": last_reboot_request,
         "reboot_requested": reboot_requested,
+        "reboot_attempts": reboot_attempts,
         "outage_started_at": outage_started_at
     }
     write_state(state)
