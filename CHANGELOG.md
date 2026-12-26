@@ -29,3 +29,10 @@ Initial versioned release of FPP Network Watchdog.
 - Stop reading FPP's MQTT username and password; the plugin now reads only the non-secret topic prefix and hostname needed to build the status topic.
 - Remove the `python3-paho-mqtt` package dependency and installer check.
 - Remove the `reads-core-credentials` privacy declaration; the MQTT broker remains listed as a destination for status messages.
+
+## 1.0.3 - 2026-12-26
+
+### Fixes
+
+- Fix over-escaped PHP regular expressions that prevented the status page from detecting saved `ENABLED` and `TARGET_IP` settings after upgrades or reinstalls.
+- Stop treating `192.168.153.62` as inherently unconfigured; it is valid when explicitly selected by the user.
