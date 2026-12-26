@@ -216,18 +216,22 @@ if (file_exists($logFile)) {
     if (targetSelect && targetInput && customTarget) {
         const savedTarget = targetInput.value.trim();
         const gatewayOption = Array.from(targetSelect.options).find(option => option.value !== '__custom__' && option.value === savedTarget);
-        function updateTargetSelection() {
+        function updateTargetSelection(saveSelection) {
             const useCustom = targetSelect.value === '__custom__';
             customTarget.style.display = useCustom ? '' : 'none';
-            if (!useCustom) {
+            // Only write/dispatch setting events after an explicit user selection.
+            // Page-load initialization must not trigger FPP's "setting saved" popup.
+            if (saveSelection && !useCustom) {
                 targetInput.value = targetSelect.value;
                 targetInput.dispatchEvent(new Event('input', { bubbles: true }));
                 targetInput.dispatchEvent(new Event('change', { bubbles: true }));
             }
         }
         targetSelect.value = gatewayOption ? savedTarget : '__custom__';
-        updateTargetSelection();
-        targetSelect.addEventListener('change', updateTargetSelection);
+        updateTargetSelection(false);
+        targetSelect.addEventListener('change', function () {
+            updateTargetSelection(true);
+        });
     }
 
     const message = document.getElementById('watchdogActionMessage');
