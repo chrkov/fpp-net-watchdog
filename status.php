@@ -72,7 +72,8 @@ if (file_exists($logFile)) {
         <div class="mb-3">
             <label class="form-label" for="ENABLED">Enable Watchdog</label>
             <?php PrintSettingCheckbox('Enable Watchdog', 'ENABLED', 0, 0, '1', '0', $pluginName, '', 0, ''); ?>
-            <div class="form-text">Run network status checks once per minute</div>
+            <div class="form-text">Run network status checks once per minute.</div>
+            <div class="form-text text-warning">Important: Recovery can reboot this player. It will never request a reboot while FPP reports that playback is active, or when playback status cannot be confirmed. It stops after 3 reboot attempts and will not try again until the target responds.</div>
         </div>
         <div class="mb-3">
             <label class="form-label" for="ENABLE_MQTT">Enable MQTT Reporting</label>
