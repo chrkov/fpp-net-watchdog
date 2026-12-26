@@ -1,6 +1,6 @@
 # FPP Network Watchdog
 
-**Current release: 1.0.1**
+**Current release: 1.0.2**
 
 See [CHANGELOG.md](CHANGELOG.md) for release history. The plugin's release version is tracked in the repository's `VERSION` file; FPP compatibility is declared separately in `pluginInfo.json`.
 
@@ -12,7 +12,7 @@ A Falcon Player (FPP) plugin that checks a configurable network target once per 
 - Configure the ping target, consecutive failure threshold, and boot grace period.
 - Publishes retained JSON status to `[MQTTPrefix/]falcon/player/<HostName>/watchdog/status`.
 - Publishes `last_reboot_request` in the retained MQTT status payload, alongside `status`, `fails`, and `last_run`.
-- Uses FPP's `getSetting` helper to read the configured MQTT host, port, username, password, prefix, and hostname.
+- Uses FPP's `POST /api/command/MQTT` command to publish retained status through FPP's existing MQTT connection.
 - Sets FPP's `rebootFlag` indicator and invokes FPP's supported system reboot API to initiate recovery; it does not issue a direct Linux reboot command.
 - Stores watchdog state in `plugindata/fpp-net-watchdog/` and writes runtime messages to FPP's managed `plugin-fpp-net-watchdog.log`.
 - Keeps a persistent history of the most recent 100 ping failures, recovery events, and FPP-managed reboot requests, including outage duration when connectivity returns.
@@ -49,7 +49,7 @@ Example payload:
 }
 ```
 
-`last_reboot_request` is the local date/time when the plugin most recently attempted to send an FPP-managed reboot request. It is stored in persistent watchdog state, survives the resulting reboot, and remains null until the plugin requests a reboot. If FPP's reboot API call fails, the timestamp still records the attempt. Uptime is still tracked internally for boot-grace and reboot-detection logic, but it is not included in MQTT messages. The MQTT username and password are passed to the Python MQTT client through its process environment, not as command-line arguments, and are never written to the plugin log.
+`last_reboot_request` is the local date/time when the plugin most recently attempted to send an FPP-managed reboot request. It is stored in persistent watchdog state, survives the resulting reboot, and remains null until the plugin requests a reboot. If FPP's reboot API call fails, the timestamp still records the attempt. Uptime is still tracked internally for boot-grace and reboot-detection logic, but it is not included in MQTT messages. The plugin does not read or store MQTT broker credentials. FPP handles broker authentication, TLS, and CA certificate validation using its own MQTT configuration.
 
 ## Installation
 
@@ -61,7 +61,7 @@ Install from FPP's Plugin Manager using this repository's `pluginInfo.json`, or 
 
 The plugin adds two POST endpoints under FPP's plugin API: `/api/plugin/fpp-net-watchdog/run-check` and `/api/plugin/fpp-net-watchdog/clear-log`. FPP's REST API does not provide authentication by default; restrict access to the FPP web interface/API to trusted networks. The Run Check Now endpoint can lead to a reboot when the configured failure threshold is already met.
 
-The plugin uses Debian's `python3-paho-mqtt` package, declared in `pluginInfo.json` under `dependencies.packages` so FPP can track and reference-count the dependency. The installer verifies that FPP installed the package before continuing. The installer also grants the `fpp` group write access to the plugin-owned state directory and log so the FPP web worker can display and manage watchdog data.
+The plugin has no third-party Python MQTT dependency; it delegates publishing to FPP's built-in MQTT command. The installer also grants the `fpp` group write access to the plugin-owned state directory and log so the FPP web worker can display and manage watchdog data.
 
 ## Updating
 
