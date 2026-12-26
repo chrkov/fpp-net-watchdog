@@ -3,7 +3,7 @@
   "repoName": "fpp-net-watchdog",
   "name": "FPP Network Watchdog",
   "author": "chrkov",
-  "description": "Checks a user-configured network target when explicitly enabled, publishes retained health status to your FPP-configured MQTT broker, and asks FPP to reboot after repeated failures.",
+  "description": "Checks a user-configured network target when explicitly enabled, publishes retained health status through FPP's own MQTT connection, and asks FPP to reboot after repeated failures.",
   "homeURL": "https://github.com/chrkov/fpp-net-watchdog",
   "srcURL": "https://github.com/chrkov/fpp-net-watchdog.git",
   "bugURL": "https://github.com/chrkov/fpp-net-watchdog/issues",
