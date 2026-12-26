@@ -6,7 +6,6 @@
 
 - Include the configured ping target as `target_ip` in retained MQTT status payloads; use an empty string when no target is configured.
 
-
 ## 1.0.8 - 2026-12-26
 
 ### Manual checks and history reliability
@@ -14,17 +13,44 @@
 - Make **Run Check Now** an isolated reachability test that records a separate result without changing scheduled failure counters, clearing an outage, or requesting a reboot.
 - Make shared history locking work for both root-run cron checks and checks launched by the FPP web worker; do not attempt to change permissions on a lock file owned by the other user.
 
+## 1.0.7 - 2026-12-26
 
-## 1.0.1 - 2026-12-26
+### Compatibility
 
-### Safety and configuration
+- Raise the minimum supported FPP version from 10.0 to 10.3 because recovery uses `POST /api/system/reboot`, which is not available before FPP 10.3.
+- Align the declared Plugin Manager compatibility with the actual reboot API requirement so unsupported versions are not offered the plugin.
 
-- Fresh installations now leave the watchdog disabled until the user explicitly enables it.
-- Removed the built-in default target address; no network checks or reboot requests occur until the user configures a target and enables the watchdog.
-- Added an unconfigured status for an enabled watchdog with no target, preventing accidental recovery actions.
-- Updated the status page and configuration defaults to reflect the disabled, no-target starting state.
-- Preserve the plugin configuration file during uninstall/reinstall so an FPP reinstall cannot silently restore defaults, erase a custom target, or re-enable the watchdog.
-- Added an upgrade migration that clears the previous implicit default target and disables the watchdog for existing installations.
+## 1.0.6 - 2026-12-26
+
+### Recovery reliability
+
+- Detect operating-system restarts by comparing Linux `/proc/sys/kernel/random/boot_id` values instead of relying on an uptime-difference threshold.
+- Make reboot requests strictly per-check transient actions: a request can be generated only immediately after that check observes a failed target ping.
+- Stop persisting/replaying the `reboot_requested` flag, so stale state cannot trigger a reboot on a later check after network recovery.
+- Preserve the bounded reboot-attempt counter across detected boots; reset it only after a successful target ping.
+
+## 1.0.5 - 2026-12-26
+
+### Recovery safety
+
+- Defer reboot recovery whenever FPP reports active playback or the player status cannot be confirmed; require an idle status before proceeding and recheck immediately before the reboot API call.
+- Limit recovery to 3 reboot attempts per outage, preserving the counter across system reboots and resetting it only after the target responds to a ping.
+- Keep checking the target after the reboot limit is reached, without requesting further reboots until connectivity is restored.
+- Display a clear reboot warning directly below the Enable Watchdog switch and document the playback guard and retry limit.
+
+## 1.0.4 - 2026-12-26
+
+### Fixes
+
+- Clear the retained MQTT watchdog status during uninstall by publishing an empty retained message through FPP's configured MQTT connection.
+- Treat MQTT cleanup as best-effort so an unavailable FPP API or broker does not prevent uninstall from completing.
+
+## 1.0.3 - 2026-12-26
+
+### Fixes
+
+- Fix over-escaped PHP regular expressions that prevented the status page from detecting saved `ENABLED` and `TARGET_IP` settings after upgrades or reinstalls.
+- Stop treating `192.168.153.62` as inherently unconfigured; it is valid when explicitly selected by the user.
 
 ## 1.0.2 - 2026-12-26
 
@@ -36,49 +62,16 @@
 - Remove the `python3-paho-mqtt` package dependency and installer check.
 - Remove the `reads-core-credentials` privacy declaration; the MQTT broker remains listed as a destination for status messages.
 
-## 1.0.3 - 2026-12-26
+## 1.0.1 - 2026-12-26
 
-### Fixes
+### Safety and configuration
 
-- Fix over-escaped PHP regular expressions that prevented the status page from detecting saved `ENABLED` and `TARGET_IP` settings after upgrades or reinstalls.
-- Stop treating `192.168.153.62` as inherently unconfigured; it is valid when explicitly selected by the user.
-
-
-## 1.0.4 - 2026-12-26
-
-### Fixes
-
-- Clear the retained MQTT watchdog status during uninstall by publishing an empty retained message through FPP's configured MQTT connection.
-- Treat MQTT cleanup as best-effort so an unavailable FPP API or broker does not prevent uninstall from completing.
-
-
-## 1.0.5 - 2026-12-26
-
-### Recovery safety
-
-- Defer reboot recovery whenever FPP reports active playback or the player status cannot be confirmed; require an idle status before proceeding and recheck immediately before the reboot API call.
-- Limit recovery to 3 reboot attempts per outage, preserving the counter across system reboots and resetting it only after the target responds to a ping.
-- Keep checking the target after the reboot limit is reached, without requesting further reboots until connectivity is restored.
-- Display a clear reboot warning directly below the Enable Watchdog switch and document the playback guard and retry limit.
-
-
-## 1.0.6 - 2026-12-26
-
-### Recovery reliability
-
-- Detect operating-system restarts by comparing Linux `/proc/sys/kernel/random/boot_id` values instead of relying on an uptime-difference threshold.
-- Make reboot requests strictly per-check transient actions: a request can be generated only immediately after that check observes a failed target ping.
-- Stop persisting/replaying the `reboot_requested` flag, so stale state cannot trigger a reboot on a later check after network recovery.
-- Preserve the bounded reboot-attempt counter across detected boots; reset it only after a successful target ping.
-
-
-## 1.0.7 - 2026-12-26
-
-### Compatibility
-
-- Raise the minimum supported FPP version from 10.0 to 10.3 because recovery uses `POST /api/system/reboot`, which is not available before FPP 10.3.
-- Align the declared Plugin Manager compatibility with the actual reboot API requirement so unsupported versions are not offered the plugin.
-
+- Fresh installations now leave the watchdog disabled until the user explicitly enables it.
+- Removed the built-in default target address; no network checks or reboot requests occur until the user configures a target and enables the watchdog.
+- Added an unconfigured status for an enabled watchdog with no target, preventing accidental recovery actions.
+- Updated the status page and configuration defaults to reflect the disabled, no-target starting state.
+- Preserve the plugin configuration file during uninstall/reinstall so an FPP reinstall cannot silently restore defaults, erase a custom target, or re-enable the watchdog.
+- Added an upgrade migration that clears the previous implicit default target and disables the watchdog for existing installations.
 
 ## 1.0.0 - 2026-12-22
 
