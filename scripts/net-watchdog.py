@@ -59,8 +59,18 @@ def record_history(event_type, target, fails, timestamp, duration=None):
     os.makedirs(DATA_DIR, mode=0o755, exist_ok=True)
     try:
         import fcntl
-        with open(lock_file, "a", encoding="utf-8") as lock_handle:
-            os.chmod(lock_file, 0o664)
+        # Create the shared lock with group-write permissions. If it already
+        # exists and belongs to the other runner (root cron or the fpp web
+        # worker), never chmod it: take the lock using a readable descriptor.
+        try:
+            lock_fd = os.open(lock_file, os.O_CREAT | os.O_EXCL | os.O_RDWR, 0o666)
+            os.fchmod(lock_fd, 0o664)
+        except FileExistsError:
+            try:
+                lock_fd = os.open(lock_file, os.O_RDWR)
+            except PermissionError:
+                lock_fd = os.open(lock_file, os.O_RDONLY)
+        with os.fdopen(lock_fd, "r") as lock_handle:
             fcntl.flock(lock_handle.fileno(), fcntl.LOCK_EX)
             try:
                 try:
@@ -139,9 +149,43 @@ def publish_status(status, fails, uptime, last_run, last_reboot_request):
         log("FPP MQTT publish command failed: {}: {}".format(type(exc).__name__, str(exc)))
 
 
+def manual_check(target):
+    """Run an on-demand reachability test without touching watchdog state."""
+    if not target:
+        result = {"reachable": False, "status": "not_configured",
+                  "message": "Choose a target before running a manual check."}
+    else:
+        try:
+            ping = subprocess.run(
+                ["ping", "-c", "3", "-W", "2", target],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=10,
+                check=False
+            )
+            reachable = ping.returncode == 0
+        except (OSError, subprocess.TimeoutExpired):
+            reachable = False
+        timestamp = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+        event_type = "manual_success" if reachable else "manual_failure"
+        # Manual test events are recorded separately; they never increment or
+        # clear the scheduled watchdog's consecutive-failure counter.
+        record_history(event_type, target, 0, timestamp)
+        result = {
+            "reachable": reachable,
+            "status": "reachable" if reachable else "unreachable",
+            "message": ("Manual check: {} is reachable.".format(target)
+                        if reachable else "Manual check: {} is unreachable.".format(target))
+        }
+    print(json.dumps(result, separators=(",", ":")))
+    return 0
+
+
 def main():
     enabled = os.environ.get("ENABLED", "0") == "1"
     target = os.environ.get("TARGET_IP", "").strip()
+    if os.environ.get("MANUAL_CHECK", "0") == "1":
+        return manual_check(target)
     try:
         max_fails = max(2, min(60, int(os.environ.get("MAX_FAILS", "3"))))
     except ValueError:
