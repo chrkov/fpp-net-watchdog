@@ -54,19 +54,13 @@ esac
 [ "${MIN_UPTIME}" -lt 60 ] && MIN_UPTIME=60
 [ "${MIN_UPTIME}" -gt 3600 ] && MIN_UPTIME=3600
 
-# FPP's common helper reads core settings using FPP's supported accessor.
-MQTT_HOST="$(getSetting MQTTHost)"
-MQTT_PORT="$(getSetting MQTTPort)"
-MQTT_USER="$(getSetting MQTTUsername)"
-MQTT_PASS="$(getSetting MQTTPassword)"
+# Read only the non-secret settings needed to construct the status topic.
+# FPP itself handles the broker connection, credentials, and TLS configuration.
 MQTT_PREFIX="$(getSetting MQTTPrefix)"
 HOST_NAME="$(getSetting HostName)"
-
-[ -n "${MQTT_PORT}" ] || MQTT_PORT="1883"
 [ -n "${HOST_NAME}" ] || HOST_NAME="$(hostname)"
 
 export ENABLED ENABLE_MQTT DEBUG_LOGGING TARGET_IP MAX_FAILS MIN_UPTIME
-export MQTT_HOST MQTT_PORT MQTT_USER MQTT_PASSWORD="${MQTT_PASS}"
 export MQTT_PREFIX HOST_NAME LOGDIR MEDIADIR
 
 set +e
