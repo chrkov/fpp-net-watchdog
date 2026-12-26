@@ -44,3 +44,13 @@ Initial versioned release of FPP Network Watchdog.
 
 - Clear the retained MQTT watchdog status during uninstall by publishing an empty retained message through FPP's configured MQTT connection.
 - Treat MQTT cleanup as best-effort so an unavailable FPP API or broker does not prevent uninstall from completing.
+
+
+## 1.0.5 - 2026-12-26
+
+### Recovery safety
+
+- Defer reboot recovery whenever FPP reports active playback or the player status cannot be confirmed; require an idle status before proceeding and recheck immediately before the reboot API call.
+- Limit recovery to 3 reboot attempts per outage, preserving the counter across system reboots and resetting it only after the target responds to a ping.
+- Keep checking the target after the reboot limit is reached, without requesting further reboots until connectivity is restored.
+- Display a clear reboot warning directly below the Enable Watchdog switch and document the playback guard and retry limit.
