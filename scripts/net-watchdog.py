@@ -115,7 +115,7 @@ def player_is_idle():
 MAX_REBOOT_ATTEMPTS = 3
 
 
-def publish_status(status, fails, uptime, last_run, last_reboot_request):
+def publish_status(status, fails, uptime, last_run, last_reboot_request, target_ip):
     if os.environ.get("ENABLE_MQTT", "0") != "1":
         return
 
@@ -128,7 +128,8 @@ def publish_status(status, fails, uptime, last_run, last_reboot_request):
         "status": status,
         "fails": int(fails),
         "last_run": last_run,
-        "last_reboot_request": last_reboot_request
+        "last_reboot_request": last_reboot_request,
+        "target_ip": target_ip
     }, separators=(",", ":"))
 
     # Ask FPP to publish through its already-configured MQTT connection.
@@ -326,7 +327,7 @@ def main():
         "outage_started_at": outage_started_at
     }
     write_state(state)
-    publish_status(status, fails, uptime, now, last_reboot_request)
+    publish_status(status, fails, uptime, now, last_reboot_request, target)
 
     return 10 if request_reboot else 0
 
