@@ -179,7 +179,7 @@ if (file_exists($logFile)) {
                             // Keep the stored timestamp if it cannot be parsed.
                         }
                         $eventType = (string)($event['type'] ?? 'event');
-                        $eventLabels = array('failure' => 'Ping failure', 'recovery' => 'Recovered', 'reboot_requested' => 'Reboot requested');
+                        $eventLabels = array('failure' => 'Ping failure', 'recovery' => 'Recovered', 'reboot_requested' => 'Reboot requested', 'manual_success' => 'Manual check: reachable', 'manual_failure' => 'Manual check: unreachable');
                         $duration = isset($event['duration_seconds']) ? (int)$event['duration_seconds'] : null;
                         $durationText = '';
                         if ($duration !== null) {
