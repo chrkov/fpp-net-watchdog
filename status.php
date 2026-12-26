@@ -8,7 +8,7 @@ $logFile = $settings['logDirectory'] . '/plugin-' . $pluginName . '.log';
 // even before the next once-per-minute watchdog run updates state.json.
 $pluginConfigDir = $settings['configDirectory'] ?? ($mediaDir . '/config');
 $pluginConfigFile = rtrim($pluginConfigDir, '/') . '/plugin.' . $pluginName;
-$watchdogEnabled = true;
+$watchdogEnabled = false;
 if (is_readable($pluginConfigFile)) {
     $pluginConfigLines = file($pluginConfigFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
     foreach ($pluginConfigLines as $configLine) {
@@ -67,7 +67,7 @@ if (file_exists($logFile)) {
         <legend class="float-none w-auto px-2">FPP Network Watchdog Settings</legend>
         <div class="mb-3">
             <label class="form-label" for="ENABLED">Enable Watchdog</label>
-            <?php PrintSettingCheckbox('Enable Watchdog', 'ENABLED', 0, 0, '1', '0', $pluginName, '', 1, ''); ?>
+            <?php PrintSettingCheckbox('Enable Watchdog', 'ENABLED', 0, 0, '1', '0', $pluginName, '', 0, ''); ?>
             <div class="form-text">Run network status checks once per minute</div>
         </div>
         <div class="mb-3">
@@ -110,9 +110,9 @@ if (file_exists($logFile)) {
                 <option value="__custom__">Custom IP / Host...</option>
             </select>
             <div id="watchdogCustomTarget" class="mt-2">
-                <?php PrintSettingTextSaved('TARGET_IP', 0, 0, 253, 32, $pluginName, '192.168.153.62', '', '', 'text', array('regex' => '^[A-Za-z0-9][A-Za-z0-9.:-]*$|^[0-9A-Fa-f:]+$', 'regexDesc' => 'Enter an IP address or hostname using letters, numbers, dots and hyphens.')); ?>
+                <?php PrintSettingTextSaved('TARGET_IP', 0, 0, 253, 32, $pluginName, '', '', '', 'text', array('regex' => '^[A-Za-z0-9][A-Za-z0-9.:-]*$|^[0-9A-Fa-f:]+$', 'regexDesc' => 'Enter an IP address or hostname using letters, numbers, dots and hyphens.')); ?>
             </div>
-            <div class="form-text">Choose an active default gateway configured statically or by DHCP, or select Custom to enter another IP address or hostname.</div>
+            <div class="form-text">No target is preselected. Choose a detected default gateway or enter a custom IP address/hostname, then explicitly enable the watchdog. The player cannot be rebooted until both steps are completed.</div>
         </div>
         <div class="mb-3">
             <label class="form-label" for="MAX_FAILS">Max Consecutive Failures</label>
