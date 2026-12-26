@@ -8,6 +8,36 @@ PLUGIN_NAME="fpp-net-watchdog"
 SCRIPT_PATH="${MEDIADIR}/plugins/${PLUGIN_NAME}/scripts/net-watchdog.sh"
 WATCHDOG_LOG="${LOGDIR}/plugin-${PLUGIN_NAME}.log"
 
+# Clear the retained status even if MQTT reporting has since been disabled.
+# Use FPP's configured MQTT connection; failure must never block uninstall.
+MQTT_PREFIX="$(getSetting MQTTPrefix 2>/dev/null || true)"
+HOST_NAME="$(getSetting HostName 2>/dev/null || true)"
+[ -n "${HOST_NAME}" ] || HOST_NAME="$(hostname)"
+HOST_NAME="$(printf '%s' "${HOST_NAME}" | sed 's/[^A-Za-z0-9_.-]/_/g')"
+
+while [ "${MQTT_PREFIX# /}" != "${MQTT_PREFIX}" ]; do
+    MQTT_PREFIX="${MQTT_PREFIX# }"
+done
+MQTT_PREFIX="${MQTT_PREFIX#/}"
+while [ "${MQTT_PREFIX%/}" != "${MQTT_PREFIX}" ]; do
+    MQTT_PREFIX="${MQTT_PREFIX%/}"
+done
+
+if [ -n "${MQTT_PREFIX}" ]; then
+    MQTT_TOPIC="${MQTT_PREFIX}/falcon/player/${HOST_NAME}/watchdog/status"
+else
+    MQTT_TOPIC="falcon/player/${HOST_NAME}/watchdog/status"
+fi
+
+# An empty payload with retain=true removes the retained MQTT message.
+if command -v curl >/dev/null 2>&1; then
+    curl --silent --show-error --fail --max-time 5 \
+        --request POST "http://127.0.0.1/api/command/MQTT" \
+        --header "Content-Type: application/json" \
+        --data-binary "[\"${MQTT_TOPIC}\",\"\",\"true\"]" \
+        >/dev/null 2>&1 || true
+fi
+
 # Remove only this plugin's scheduled task. Safe to run repeatedly.
 if command -v crontab >/dev/null 2>&1; then
     # Remove the exact marker used by scripts/fpp_install.sh from root's crontab.
