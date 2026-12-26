@@ -161,10 +161,17 @@ def main():
     now = now_datetime.isoformat(timespec="seconds")
     debug_log("Starting watchdog check for target {}.".format(target))
     state = read_state()
-    previous_uptime = int(state.get("uptime", 0) or 0)
     fails = int(state.get("fails", 0) or 0)
-    reboot_requested = bool(state.get("reboot_requested", False))
     reboot_attempts = max(0, int(state.get("reboot_attempts", 0) or 0))
+
+    # Linux boot_id changes on every kernel boot and avoids timing-sensitive
+    # uptime comparisons (which can miss a reboot between scheduled checks).
+    try:
+        with open("/proc/sys/kernel/random/boot_id", "r", encoding="ascii") as handle:
+            current_boot_id = handle.read().strip()
+    except OSError:
+        current_boot_id = ""
+    previous_boot_id = str(state.get("boot_id", "") or "")
     outage_started_at = state.get("outage_started_at")
     previous_status = state.get("status")
     # This records when the plugin last attempted to request an FPP-managed
@@ -177,13 +184,13 @@ def main():
     elif enabled and previous_status == "disabled":
         log("Watchdog enabled.")
 
-    # A lower uptime means the device rebooted since the previous check.
-    if previous_uptime and uptime + 60 < previous_uptime:
-        # Preserve failures and reboot attempts across boots. Only a successful
-        # ping proves recovery and resets the bounded reboot-attempt counter.
-        reboot_requested = False
-        log("Detected a system reboot; preserving outage and reboot-attempt counters.")
+    # A changed boot ID proves the operating system restarted, regardless of
+    # the interval between checks or the configured boot-grace period.
+    if previous_boot_id and current_boot_id and current_boot_id != previous_boot_id:
+        log("Detected a system reboot (boot ID changed); preserving outage and reboot-attempt counters.")
 
+    # Reboot requests are transient: set only in the same execution that has
+    # just observed a failed target ping. Never replay a saved request later.
     status = "ok"
     request_reboot = False
 
@@ -194,7 +201,6 @@ def main():
         if previous_status != "not_configured":
             log("Watchdog not configured; choose a target and enable the watchdog before monitoring can begin.")
         fails = 0
-        reboot_requested = False
         outage_started_at = None
     elif uptime < min_uptime:
         status = "boot_grace"
@@ -226,7 +232,6 @@ def main():
                 record_history("recovery", target, 0, now, duration)
                 log("Connectivity restored to {}.".format(target))
             fails = 0
-            reboot_requested = False
             if reboot_attempts:
                 log("Target reachable again; resetting reboot-attempt counter (was {}).".format(reboot_attempts))
             reboot_attempts = 0
@@ -241,21 +246,18 @@ def main():
             if fails >= max_fails:
                 if reboot_attempts >= MAX_REBOOT_ATTEMPTS:
                     status = "reboot_limit_reached"
-                    reboot_requested = False
                     if previous_status != status:
                         log("Reboot limit reached ({} attempts). No more reboots will be requested until the target responds.".format(MAX_REBOOT_ATTEMPTS))
                 else:
                     idle, player_status = player_is_idle()
                     if idle:
                         status = "rebooting"
-                        reboot_requested = True
                         request_reboot = True
                         reboot_attempts += 1
                         record_history("reboot_requested", target, fails, now)
                         log("Failure threshold reached; requesting FPP-managed reboot attempt {}/{}.".format(reboot_attempts, MAX_REBOOT_ATTEMPTS))
                     else:
                         status = "deferred_playing" if player_status != "unknown" else "playback_status_unavailable"
-                        reboot_requested = False
                         if previous_status != status:
                             if player_status == "unknown":
                                 log("Reboot deferred: unable to confirm that the player is idle. No reboot will be requested.")
@@ -273,7 +275,6 @@ def main():
         "uptime": uptime,
         "last_run": now,
         "last_reboot_request": last_reboot_request,
-        "reboot_requested": reboot_requested,
         "reboot_attempts": reboot_attempts,
         "outage_started_at": outage_started_at
     }
