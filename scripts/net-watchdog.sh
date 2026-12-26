@@ -36,6 +36,8 @@ MIN_UPTIME="$(read_plugin_setting MIN_UPTIME)"
 [ -n "${DEBUG_LOGGING}" ] || DEBUG_LOGGING="0"
 [ "${DEBUG_LOGGING}" = "1" ] || DEBUG_LOGGING="0"
 [ -n "${TARGET_IP}" ] || TARGET_IP=""
+# Never treat the legacy implicit default as an operator-selected target.
+if [ "${TARGET_IP}" = "192.168.153.62" ]; then TARGET_IP=""; ENABLED="0"; fi
 [ -n "${MAX_FAILS}" ] || MAX_FAILS="3"
 [ -n "${MIN_UPTIME}" ] || MIN_UPTIME="300"
 
