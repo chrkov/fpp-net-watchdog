@@ -275,6 +275,7 @@ def main():
         "uptime": uptime,
         "last_run": now,
         "last_reboot_request": last_reboot_request,
+        "boot_id": current_boot_id or previous_boot_id,
         "reboot_attempts": reboot_attempts,
         "outage_started_at": outage_started_at
     }
