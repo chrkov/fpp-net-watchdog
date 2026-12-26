@@ -3,7 +3,7 @@
   "repoName": "fpp-net-watchdog",
   "name": "FPP Network Watchdog",
   "author": "chrkov",
-  "description": "Checks a configured network target every minute, publishes retained health status to your FPP-configured MQTT broker, and asks FPP to reboot after repeated failures.",
+  "description": "Checks a user-configured network target when explicitly enabled, publishes retained health status to your FPP-configured MQTT broker, and asks FPP to reboot after repeated failures.",
   "homeURL": "https://github.com/chrkov/fpp-net-watchdog",
   "srcURL": "https://github.com/chrkov/fpp-net-watchdog.git",
   "bugURL": "https://github.com/chrkov/fpp-net-watchdog/issues",
@@ -15,8 +15,8 @@
       {
         "to": "the network target you configure",
         "what": "ICMP reachability checks from this player",
-        "why": "to check whether the target is reachable",
-        "alwaysOn": true
+        "why": "to check whether the target is reachable after the user configures a target and explicitly enables the watchdog",
+        "alwaysOn": false
       },
       {
         "to": "your FPP-configured MQTT broker",
