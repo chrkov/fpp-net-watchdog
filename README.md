@@ -1,6 +1,6 @@
 # FPP Network Watchdog
 
-**Current release: 1.0.8**
+**Current release: 1.0.9**
 
 See [CHANGELOG.md](CHANGELOG.md) for release history. The plugin's release version is tracked in the repository's `VERSION` file; FPP compatibility is declared separately in `pluginInfo.json`.
 
@@ -58,7 +58,7 @@ Example payload:
 
 Install **FPP Network Watchdog** through **FPP's Plugin Manager**. Open the Plugins page, find the plugin in the available plugins list, and select its install action. 
 
-The plugin adds three POST endpoints under FPP's plugin API: `/api/plugin/fpp-net-watchdog/run-check`, `/api/plugin/fpp-net-watchdog/clear-log`, and `/api/plugin/fpp-net-watchdog/clear-history`. FPP's REST API does not provide authentication by default; restrict access to the FPP web interface/API to trusted networks. The Run Check Now endpoint can lead to a reboot when the configured failure threshold is already met.
+The plugin adds three POST endpoints under FPP's plugin API: `/api/plugin/fpp-net-watchdog/run-check`, `/api/plugin/fpp-net-watchdog/clear-log`, and `/api/plugin/fpp-net-watchdog/clear-history`. FPP's REST API does not provide authentication by default; restrict access to the FPP web interface/API to trusted networks. The Run Check Now endpoint performs an isolated reachability test and cannot request a reboot or change the scheduled watchdog counters.
 
 The plugin has no third-party Python MQTT dependency; it delegates publishing to FPP's built-in MQTT command. The installer also grants the `fpp` group write access to the plugin-owned state directory and log so the FPP web worker can display and manage watchdog data.
 
