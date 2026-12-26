@@ -1,6 +1,6 @@
 # FPP Network Watchdog
 
-**Current release: 1.0.0**
+**Current release: 1.0.1**
 
 See [CHANGELOG.md](CHANGELOG.md) for release history. The plugin's release version is tracked in the repository's `VERSION` file; FPP compatibility is declared separately in `pluginInfo.json`.
 
@@ -82,7 +82,7 @@ The MQTT broker settings are taken from FPP's own configuration. No separate MQT
 
 ## Uninstall
 
-The uninstall script removes the watchdog's cron entry. A full uninstall also removes the plugin configuration file, all watchdog state and history under `plugindata/fpp-net-watchdog/`, and the dedicated `plugin-fpp-net-watchdog.log` file. The uninstall script preserves the plugin configuration so FPP Reinstall cannot reset a user-disabled watchdog or erase the selected target. It removes runtime state, history, and the dedicated log. A fresh installation starts disabled with no target configured.
+The uninstall script removes the watchdog's cron entry, runtime state, history, and dedicated `plugin-fpp-net-watchdog.log` file. It deliberately preserves the plugin configuration so FPP Reinstall cannot reset a user-disabled watchdog or erase the selected target. A fresh installation starts disabled with no target configured.
 
 ## Compatibility
 
