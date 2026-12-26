@@ -153,7 +153,7 @@ if (file_exists($logFile)) {
             <button type="button" class="btn btn-outline-secondary" id="watchdogClearLog">Clear Log</button>
         </div>
         <div id="watchdogActionMessage" class="small mt-2" role="status" aria-live="polite"></div>
-        <div class="form-text">Run Check Now performs the same check as the scheduled task. If the configured consecutive-failure threshold is reached, FPP recovery may be requested. Clear Log only clears this plugin's log.</div>
+        <div class="form-text">Run Check Now performs an independent reachability test. It does not change the watchdog failure counter, reset an outage, or request a reboot. Its result is recorded separately in the event history. Clear Log only clears this plugin's log.</div>
     </fieldset>
 
     <fieldset class="border rounded p-3 mb-3">
@@ -269,9 +269,7 @@ if (file_exists($logFile)) {
     }
 
     runButton.addEventListener('click', function () {
-        if (window.confirm('Run the watchdog check now? If the failure threshold is met, FPP may initiate a reboot.')) {
-            postAction('run-check');
-        }
+        postAction('run-check');
     });
 
     if (clearHistoryButton) {
