@@ -15,15 +15,6 @@
 - Make shared history locking work for both root-run cron checks and checks launched by the FPP web worker; do not attempt to change permissions on a lock file owned by the other user.
 
 
-## 1.0.0 - 2026-12-22
-
-Initial versioned release of FPP Network Watchdog.
-
-- Checks a configurable network target once per minute.
-- Supports optional retained MQTT status reporting through FPP's configured broker.
-- Requests recovery through FPP's supported reboot API after repeated failures.
-- Includes configurable watchdog behavior, debug logging, status-page actions, and persistent failure history.
-
 ## 1.0.1 - 2026-12-26
 
 ### Safety and configuration
@@ -87,3 +78,13 @@ Initial versioned release of FPP Network Watchdog.
 
 - Raise the minimum supported FPP version from 10.0 to 10.3 because recovery uses `POST /api/system/reboot`, which is not available before FPP 10.3.
 - Align the declared Plugin Manager compatibility with the actual reboot API requirement so unsupported versions are not offered the plugin.
+
+
+## 1.0.0 - 2026-12-22
+
+Initial versioned release of FPP Network Watchdog.
+
+- Checks a configurable network target once per minute.
+- Supports optional retained MQTT status reporting through FPP's configured broker.
+- Requests recovery through FPP's supported reboot API after repeated failures.
+- Includes configurable watchdog behavior, debug logging, status-page actions, and persistent failure history.
