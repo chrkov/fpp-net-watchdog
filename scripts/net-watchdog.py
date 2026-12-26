@@ -90,28 +90,10 @@ def publish_status(status, fails, uptime, last_run, last_reboot_request):
     if os.environ.get("ENABLE_MQTT", "0") != "1":
         return
 
-    host = os.environ.get("MQTT_HOST", "").strip()
-    if not host:
-        return
-
-    try:
-        import paho.mqtt.client as mqtt
-    except ImportError:
-        log("MQTT publish skipped: python3-paho-mqtt is not installed.")
-        return
-
-    port_text = os.environ.get("MQTT_PORT", "1883")
-    try:
-        port = int(port_text)
-        if port < 1 or port > 65535:
-            port = 1883
-    except ValueError:
-        port = 1883
-
     prefix = os.environ.get("MQTT_PREFIX", "").strip().strip("/")
     hostname = os.environ.get("HOST_NAME", "").strip() or "fpp"
     hostname = re.sub(r"[^A-Za-z0-9_.-]", "_", hostname)
-    topic = "{}/falcon/player/{}/watchdog/status".format(prefix, hostname) if prefix else "falcon/player/{}/watchdog/status".format(hostname)
+    topic = "{}/falcon/player/{}/watchdog/status".format(prefix, hostname) if prefix else "falcon/player/{}/watchdog/status"
 
     payload = json.dumps({
         "status": status,
@@ -120,80 +102,24 @@ def publish_status(status, fails, uptime, last_run, last_reboot_request):
         "last_reboot_request": last_reboot_request
     }, separators=(",", ":"))
 
-    client = None
-    connected = __import__("threading").Event()
-    connection_result = {"code": None}
-
-    def on_connect(client, userdata, flags, reason_code, properties=None):
-        # Paho 2.x supplies a ReasonCode object; Paho 1.x supplies an int.
-        # Normalize both forms to the numeric MQTT reason code.
-        code = getattr(reason_code, "value", reason_code)
-        connection_result["code"] = int(code)
-        connected.set()
+    # Ask FPP to publish through its already-configured MQTT connection.
+    # This keeps broker authentication and TLS/CA handling inside FPP.
+    request_data = json.dumps([topic, payload, "true"]).encode("utf-8")
+    request = __import__("urllib.request", fromlist=["Request"]).Request(
+        "http://127.0.0.1/api/command/MQTT",
+        data=request_data,
+        headers={"Content-Type": "application/json"},
+        method="POST"
+    )
 
     try:
-        # Use Paho 2.x callback API v2 when available to avoid deprecation
-        # warnings. Fall back to the legacy constructor for Paho 1.x.
-        callback_api = getattr(mqtt, "CallbackAPIVersion", None)
-        if callback_api is not None:
-            callback_version = getattr(callback_api, "VERSION2", callback_api.VERSION1)
-            client = mqtt.Client(
-                callback_api_version=callback_version,
-                client_id="{}-{}".format(PLUGIN_NAME, hostname),
-                protocol=mqtt.MQTTv311
-            )
-        else:
-            client = mqtt.Client(
-                client_id="{}-{}".format(PLUGIN_NAME, hostname),
-                protocol=mqtt.MQTTv311
-            )
-
-        client.on_connect = on_connect
-        username = os.environ.get("MQTT_USER", "")
-        password = os.environ.get("MQTT_PASSWORD", "")
-        if username or password:
-            client.username_pw_set(username or None, password or None)
-
-        debug_log("Connecting to MQTT broker {}:{}.".format(host, port))
-        client.connect(host, port, keepalive=10)
-        client.loop_start()
-
-        if not connected.wait(timeout=10):
-            raise TimeoutError("MQTT connection acknowledgement timed out")
-        if connection_result["code"] != 0:
-            raise RuntimeError(
-                "MQTT broker rejected connection (code {})".format(
-                    connection_result["code"]
-                )
-            )
-
-        result = client.publish(topic, payload, qos=0, retain=True)
-        result.wait_for_publish(timeout=5)
-        if not result.is_published():
-            raise TimeoutError("MQTT publish acknowledgement timed out")
-
-        debug_log("MQTT status published successfully to {}.".format(topic))
-
+        with __import__("urllib.request", fromlist=["urlopen"]).urlopen(request, timeout=10) as response:
+            response_body = response.read().decode("utf-8", errors="replace").strip()
+            if response.status < 200 or response.status >= 300:
+                raise RuntimeError("FPP MQTT command returned HTTP {}".format(response.status))
+        debug_log("MQTT status handed to FPP for retained publish to {}. Response: {}".format(topic, response_body or "OK"))
     except Exception as exc:
-        # Include the failure reason, but never expose configured credentials.
-        detail = str(exc)
-        for secret in (os.environ.get("MQTT_PASSWORD", ""), os.environ.get("MQTT_USER", "")):
-            if secret:
-                detail = detail.replace(secret, "[redacted]")
-        log("MQTT publish failed: {}{}".format(
-            type(exc).__name__,
-            ": {}".format(detail) if detail else ""
-        ))
-    finally:
-        if client is not None:
-            try:
-                client.disconnect()
-            except Exception:
-                pass
-            try:
-                client.loop_stop()
-            except Exception:
-                pass
+        log("FPP MQTT publish command failed: {}: {}".format(type(exc).__name__, str(exc)))
 
 
 def main():
