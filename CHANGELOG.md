@@ -14,3 +14,4 @@ Initial versioned release of FPP Network Watchdog.
 - Disable the watchdog by default and require an explicitly configured target before checks or reboot recovery can run.
 - Remove the built-in target address.
 - Preserve plugin settings during uninstall/install cycles so reinstall cannot silently re-enable the watchdog.
+- Migrate the previous implicit default target to unconfigured/disabled during upgrade.
