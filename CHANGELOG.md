@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.9 - 2026-12-26
+
+### MQTT status
+
+- Include the configured ping target as `target_ip` in retained MQTT status payloads; use an empty string when no target is configured.
+
+
 ## 1.0.8 - 2026-12-26
 
 ### Manual checks and history reliability
