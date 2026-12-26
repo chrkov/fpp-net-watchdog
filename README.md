@@ -1,6 +1,6 @@
 # FPP Network Watchdog
 
-**Current release: 1.0.7**
+**Current release: 1.0.8**
 
 See [CHANGELOG.md](CHANGELOG.md) for release history. The plugin's release version is tracked in the repository's `VERSION` file; FPP compatibility is declared separately in `pluginInfo.json`.
 
