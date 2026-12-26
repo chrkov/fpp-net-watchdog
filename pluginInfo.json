@@ -3,7 +3,7 @@
   "repoName": "fpp-net-watchdog",
   "name": "FPP Network Watchdog",
   "author": "chrkov",
-  "description": "Checks a user-configured network target when explicitly enabled, publishes retained health status through FPP's own MQTT connection, and requests at most three reboots per outage only while FPP confirms the player is idle.",
+  "description": "When enabled, reboots the player if its configured network target stops responding after repeated failures, but only while FPP confirms the player is idle (maximum three attempts per outage). Optional MQTT status reporting is off by default.",
   "homeURL": "https://github.com/chrkov/fpp-net-watchdog",
   "srcURL": "https://github.com/chrkov/fpp-net-watchdog.git",
   "bugURL": "https://github.com/chrkov/fpp-net-watchdog/issues",
