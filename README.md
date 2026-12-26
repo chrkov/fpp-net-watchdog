@@ -88,4 +88,4 @@ The uninstall script removes the watchdog's cron entry, runtime state, history, 
 
 ## Compatibility
 
-The plugin supports **FPP 10.0 and later**. FPP 10.0+ is required for the supported FPP command/API behavior used by the plugin. Test on the specific FPP release and hardware before deploying to a production show controller.
+The plugin declares support for **FPP 10.0 and later**. Test on the specific FPP release and hardware before deploying to a production show controller.
