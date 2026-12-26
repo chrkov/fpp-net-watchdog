@@ -11,7 +11,7 @@ When enabled, FPP Network Watchdog reboots the player if its configured network 
 - Enable or disable the watchdog, MQTT reporting, and optional debug logging independently from the FPP status menu.
 - Configure the ping target, consecutive failure threshold, and boot grace period.
 - Publishes retained JSON status to `[MQTTPrefix/]falcon/player/<HostName>/watchdog/status`.
-- Publishes `last_reboot_request` in the retained MQTT status payload, alongside `status`, `fails`, and `last_run`.
+- Publishes the configured `target_ip` in the retained MQTT status payload, alongside `status`, `fails`, `last_run`, and `last_reboot_request`.
 - Uses FPP's `POST /api/command/MQTT` command to publish retained status through FPP's existing MQTT connection.
 - Requests recovery only when FPP confirms the player is idle; it checks again immediately before calling FPP's supported system reboot API and fails closed if playback status is unavailable. It does not interrupt an active playlist or sequence.
 - Limits recovery to **3 reboot attempts** during an outage. After the limit is reached, it continues ping checks but makes no further reboot requests until a successful ping resets the counter.
@@ -48,11 +48,11 @@ Example payload:
   "status": "ok",
   "fails": 0,
   "last_run": "2026-12-21T12:00:00-06:00",
-  "last_reboot_request": "2026-12-20T12:00:00-06:00"
+  "last_reboot_request": "2026-12-20T12:00:00-06:00",\n  "target_ip": "192.168.1.1"
 }
 ```
 
-`last_reboot_request` is the local date/time when the plugin most recently attempted to send an FPP-managed reboot request. It is stored in persistent watchdog state, survives the resulting reboot, and remains null until the plugin requests a reboot. If FPP's reboot API call fails, the timestamp still records the attempt. Uptime is still tracked internally for the boot-grace period, while boot detection uses Linux's boot ID; uptime is not included in MQTT messages. The plugin does not read or store MQTT broker credentials. FPP handles broker authentication, TLS, and CA certificate validation using its own MQTT configuration.
+`target_ip` contains the configured ping target (an empty string when no target is configured). `last_reboot_request` is the local date/time when the plugin most recently attempted to send an FPP-managed reboot request. It is stored in persistent watchdog state, survives the resulting reboot, and remains null until the plugin requests a reboot. If FPP's reboot API call fails, the timestamp still records the attempt. Uptime is still tracked internally for the boot-grace period, while boot detection uses Linux's boot ID; uptime is not included in MQTT messages. The plugin does not read or store MQTT broker credentials. FPP handles broker authentication, TLS, and CA certificate validation using its own MQTT configuration.
 
 ## Installation
 
