@@ -17,7 +17,7 @@ A Falcon Player (FPP) plugin that checks a configurable network target once per 
 - Limits recovery to **3 reboot attempts** during an outage. After the limit is reached, it continues ping checks but makes no further reboot requests until a successful ping resets the counter.
 - Stores watchdog state in `plugindata/fpp-net-watchdog/` and writes runtime messages to FPP's managed `plugin-fpp-net-watchdog.log`.
 - Keeps a persistent history of the most recent 100 ping failures, recovery events, and FPP-managed reboot requests, including outage duration when connectivity returns.
-- Provides plugin API actions for **Run Check Now** and **Clear Log** from the status page.
+- Provides three plugin API actions from the status page: **Run Check Now**, **Clear Log**, and **Clear History**.
 
 ## Recovery behavior
 
@@ -31,7 +31,7 @@ A Falcon Player (FPP) plugin that checks a configurable network target once per 
 
 Each failed ping is recorded as an individual event. When connectivity returns, a recovery event includes the estimated outage duration. The history is stored separately in `plugindata/fpp-net-watchdog/history.json`, survives plugin updates and log clearing, and can be cleared from the status page. It is independent of the current status and MQTT payload.
 
-There is no default target and the watchdog is disabled on a fresh installation. A target must be selected or entered and the watchdog must be explicitly enabled before any ping checks or reboot recovery can occur. Existing plugin settings are preserved during reinstall, including a disabled state and a previously selected target.
+There is no default target and the watchdog is disabled on a fresh installation. A target must be selected or entered and the watchdog must be explicitly enabled before any ping checks or reboot recovery can occur. The plugin configuration is preserved when FPP runs its uninstall/reinstall workflow, so the watchdog's enabled state and selected target are not reset. Runtime state and failure history are separate data and are removed by the uninstall script.
 
 ## MQTT
 
@@ -62,7 +62,7 @@ Install from FPP's Plugin Manager using this repository's `pluginInfo.json`, or 
 /opt/fpp/scripts/install_plugin https://raw.githubusercontent.com/chrkov/fpp-net-watchdog/main/pluginInfo.json
 ```
 
-The plugin adds two POST endpoints under FPP's plugin API: `/api/plugin/fpp-net-watchdog/run-check` and `/api/plugin/fpp-net-watchdog/clear-log`. FPP's REST API does not provide authentication by default; restrict access to the FPP web interface/API to trusted networks. The Run Check Now endpoint can lead to a reboot when the configured failure threshold is already met.
+The plugin adds three POST endpoints under FPP's plugin API: `/api/plugin/fpp-net-watchdog/run-check`, `/api/plugin/fpp-net-watchdog/clear-log`, and `/api/plugin/fpp-net-watchdog/clear-history`. FPP's REST API does not provide authentication by default; restrict access to the FPP web interface/API to trusted networks. The Run Check Now endpoint can lead to a reboot when the configured failure threshold is already met.
 
 The plugin has no third-party Python MQTT dependency; it delegates publishing to FPP's built-in MQTT command. The installer also grants the `fpp` group write access to the plugin-owned state directory and log so the FPP web worker can display and manage watchdog data.
 
@@ -87,7 +87,7 @@ The MQTT broker settings are taken from FPP's own configuration. No separate MQT
 
 ## Uninstall
 
-The uninstall script first attempts to clear the retained MQTT status by publishing an empty retained message to the same player status topic through FPP's MQTT command. This is best-effort; an unavailable FPP API or broker does not block uninstall. It then removes the watchdog's cron entry, runtime state, history, and dedicated `plugin-fpp-net-watchdog.log` file. It deliberately preserves the plugin configuration so FPP Reinstall cannot reset a user-disabled watchdog or erase the selected target. A fresh installation starts disabled with no target configured.
+The uninstall script first attempts to clear the retained MQTT status by publishing an empty retained message to the same player status topic through FPP's MQTT command. This is best-effort; an unavailable FPP API or broker does not block uninstall. It then removes the watchdog's cron entry, runtime state, history, and dedicated `plugin-fpp-net-watchdog.log` file. It deliberately preserves the plugin configuration file, including the user's watchdog enabled state and selected target, so FPP Reinstall cannot reset those settings. The runtime state and failure history are deleted and recreated as needed. A fresh installation starts disabled with no target configured.
 
 ## Compatibility
 
