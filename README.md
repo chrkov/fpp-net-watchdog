@@ -1,6 +1,6 @@
 # FPP Network Watchdog
 
-**Current release: 1.0.5**
+**Current release: 1.0.6**
 
 See [CHANGELOG.md](CHANGELOG.md) for release history. The plugin's release version is tracked in the repository's `VERSION` file; FPP compatibility is declared separately in `pluginInfo.json`.
 
@@ -27,7 +27,7 @@ A Falcon Player (FPP) plugin that checks a configurable network target once per 
 4. A failed ping increments the count and publishes `degraded`.
 5. When the count reaches `MAX_FAILS` (default: 3), the plugin checks `GET /api/fppd/status`. It only proceeds when `status_name` is exactly `idle`; active playback, any other state, or an unavailable status endpoint defers recovery.
 6. Immediately before the reboot request, the shell wrapper checks FPP playback status again. If it is no longer confirmed idle, the reboot is cancelled.
-7. Recovery is limited to 3 reboot attempts per outage. The attempt counter survives system reboots and resets only after the configured target responds to a ping. Once the limit is reached, the watchdog keeps checking but does not request further reboots until connectivity returns.
+7. Recovery is limited to 3 reboot attempts per outage. The attempt counter survives system reboots, which are detected using Linux's /proc/sys/kernel/random/boot_id, and resets only after the configured target responds to a ping. A reboot request is never replayed from saved state: each request is generated only in the same check cycle as a failed ping. Once the limit is reached, the watchdog keeps checking but does not request further reboots until connectivity returns.
 
 Each failed ping is recorded as an individual event. When connectivity returns, a recovery event includes the estimated outage duration. The history is stored separately in `plugindata/fpp-net-watchdog/history.json`, survives plugin updates and log clearing, and can be cleared from the status page. It is independent of the current status and MQTT payload.
 
