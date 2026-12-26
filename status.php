@@ -9,12 +9,14 @@ $logFile = $settings['logDirectory'] . '/plugin-' . $pluginName . '.log';
 $pluginConfigDir = $settings['configDirectory'] ?? ($mediaDir . '/config');
 $pluginConfigFile = rtrim($pluginConfigDir, '/') . '/plugin.' . $pluginName;
 $watchdogEnabled = false;
+$watchdogTargetConfigured = false;
 if (is_readable($pluginConfigFile)) {
     $pluginConfigLines = file($pluginConfigFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
     foreach ($pluginConfigLines as $configLine) {
         if (preg_match('/^\\s*ENABLED\\s*=\\s*"?([01])"?\\s*$/', $configLine, $matches)) {
             $watchdogEnabled = ($matches[1] === '1');
-            break;
+        } elseif (preg_match('/^\\s*TARGET_IP\\s*=\\s*"?([^"]*)"?\\s*$/', $configLine, $matches)) {
+            $watchdogTargetConfigured = (trim($matches[1]) !== '');
         }
     }
 }
@@ -32,6 +34,8 @@ if (file_exists($stateFile)) {
 $lastCheckRaw = (string)($watchdogState['last_run'] ?? '');
 if (!$watchdogEnabled) {
     $watchdogState['status'] = 'disabled';
+} elseif (!$watchdogTargetConfigured) {
+    $watchdogState['status'] = 'not_configured';
 }
 $lastCheckDisplay = 'Not yet run';
 if ($lastCheckRaw !== '') {
