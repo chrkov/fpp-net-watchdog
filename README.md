@@ -17,7 +17,7 @@ A Falcon Player (FPP) plugin that checks a configurable network target once per 
 - Limits recovery to **3 reboot attempts** during an outage. After the limit is reached, it continues ping checks but makes no further reboot requests until a successful ping resets the counter.
 - Stores watchdog state in `plugindata/fpp-net-watchdog/` and writes runtime messages to FPP's managed `plugin-fpp-net-watchdog.log`.
 - Keeps a persistent history of the most recent 100 ping failures, recovery events, and FPP-managed reboot requests, including outage duration when connectivity returns.
-- Provides three plugin API actions from the status page: **Run Check Now**, **Clear Log**, and **Clear History**.
+- Provides three plugin API actions from the status page: **Run Check Now**, **Clear Log**, and **Clear History**. Run Check Now is an isolated reachability test; it records a separate manual result without changing scheduled failure counters, clearing an outage, or requesting a reboot.
 
 ## Recovery behavior
 
@@ -29,7 +29,7 @@ A Falcon Player (FPP) plugin that checks a configurable network target once per 
 6. Immediately before the reboot request, the shell wrapper checks FPP playback status again. If it is no longer confirmed idle, the reboot is cancelled.
 7. Recovery is limited to 3 reboot attempts per outage. The attempt counter survives system reboots, which are detected using Linux's /proc/sys/kernel/random/boot_id, and resets only after the configured target responds to a ping. A reboot request is never replayed from saved state: each request is generated only in the same check cycle as a failed ping. Once the limit is reached, the watchdog keeps checking but does not request further reboots until connectivity returns.
 
-Each failed ping is recorded as an individual event. When connectivity returns, a recovery event includes the estimated outage duration. The history is stored separately in `plugindata/fpp-net-watchdog/history.json`, survives plugin updates and log clearing, and can be cleared from the status page. It is independent of the current status and MQTT payload.
+Each scheduled failed ping is recorded as an individual event. When connectivity returns, a recovery event includes the estimated outage duration. Manual checks record separate reachable/unreachable events and never change the scheduled watchdog's failure count or recovery state. The history is stored separately in `plugindata/fpp-net-watchdog/history.json`, survives plugin updates and log clearing, and can be cleared from the status page. It is independent of the current status and MQTT payload.
 
 There is no default target and the watchdog is disabled on a fresh installation. A target must be selected or entered and the watchdog must be explicitly enabled before any ping checks or reboot recovery can occur. The plugin configuration is preserved when FPP runs its uninstall/reinstall workflow, so the watchdog's enabled state and selected target are not reset. Runtime state and failure history are separate data and are removed by the uninstall script.
 
