@@ -3,14 +3,14 @@
   "repoName": "fpp-net-watchdog",
   "name": "FPP Network Watchdog",
   "author": "chrkov",
-  "description": "Checks a user-configured network target when explicitly enabled, publishes retained health status through FPP's own MQTT connection, and asks FPP to reboot after repeated failures.",
+  "description": "Checks a user-configured network target when explicitly enabled, publishes retained health status through FPP's own MQTT connection, and requests at most three reboots per outage only while FPP confirms the player is idle.",
   "homeURL": "https://github.com/chrkov/fpp-net-watchdog",
   "srcURL": "https://github.com/chrkov/fpp-net-watchdog.git",
   "bugURL": "https://github.com/chrkov/fpp-net-watchdog/issues",
   "allowUpdates": 1,
   "releaseNotesStyle": "gitHistory",
   "privacy": {
-    "summary": "Checks a network target and asks FPP to publish watchdog status through its configured MQTT connection. After repeated failures, it asks FPP to reboot the player.",
+    "summary": "Checks a network target and asks FPP to publish watchdog status through its configured MQTT connection. Recovery may reboot the player, but only when FPP confirms playback is idle, and is limited to three attempts until the target responds.",
     "sends": [
       {
         "to": "the network target you configure",
@@ -39,7 +39,7 @@
       },
       {
         "kind": "core-settings",
-        "what": "Sets FPP's rebootFlag after the configured failure threshold"
+        "what": "Sets FPP's rebootFlag and may invoke FPP's system reboot API after the configured failure threshold, only when FPP confirms the player is idle; limited to three attempts per outage."
       }
     ],
     "closedCode": false,
