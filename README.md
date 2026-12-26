@@ -1,6 +1,6 @@
 # FPP Network Watchdog
 
-**Current release: 1.0.4**
+**Current release: 1.0.5**
 
 See [CHANGELOG.md](CHANGELOG.md) for release history. The plugin's release version is tracked in the repository's `VERSION` file; FPP compatibility is declared separately in `pluginInfo.json`.
 
@@ -13,7 +13,8 @@ A Falcon Player (FPP) plugin that checks a configurable network target once per 
 - Publishes retained JSON status to `[MQTTPrefix/]falcon/player/<HostName>/watchdog/status`.
 - Publishes `last_reboot_request` in the retained MQTT status payload, alongside `status`, `fails`, and `last_run`.
 - Uses FPP's `POST /api/command/MQTT` command to publish retained status through FPP's existing MQTT connection.
-- Sets FPP's `rebootFlag` indicator and invokes FPP's supported system reboot API to initiate recovery; it does not issue a direct Linux reboot command.
+- Requests recovery only when FPP confirms the player is idle; it checks again immediately before calling FPP's supported system reboot API and fails closed if playback status is unavailable. It does not interrupt an active playlist or sequence.
+- Limits recovery to **3 reboot attempts** during an outage. After the limit is reached, it continues ping checks but makes no further reboot requests until a successful ping resets the counter.
 - Stores watchdog state in `plugindata/fpp-net-watchdog/` and writes runtime messages to FPP's managed `plugin-fpp-net-watchdog.log`.
 - Keeps a persistent history of the most recent 100 ping failures, recovery events, and FPP-managed reboot requests, including outage duration when connectivity returns.
 - Provides plugin API actions for **Run Check Now** and **Clear Log** from the status page.
@@ -24,7 +25,9 @@ A Falcon Player (FPP) plugin that checks a configurable network target once per 
 2. It pings the configured target.
 3. A successful ping clears the consecutive failure count.
 4. A failed ping increments the count and publishes `degraded`.
-5. When the count reaches `MAX_FAILS` (default: 3), the plugin publishes `rebooting`, sets FPP's `rebootFlag` indicator, and calls FPP's supported `POST /api/system/reboot` endpoint to initiate the operating-system reboot. The flag by itself only indicates that a reboot is required; it does not initiate one.
+5. When the count reaches `MAX_FAILS` (default: 3), the plugin checks `GET /api/fppd/status`. It only proceeds when `status_name` is exactly `idle`; active playback, any other state, or an unavailable status endpoint defers recovery.
+6. Immediately before the reboot request, the shell wrapper checks FPP playback status again. If it is no longer confirmed idle, the reboot is cancelled.
+7. Recovery is limited to 3 reboot attempts per outage. The attempt counter survives system reboots and resets only after the configured target responds to a ping. Once the limit is reached, the watchdog keeps checking but does not request further reboots until connectivity returns.
 
 Each failed ping is recorded as an individual event. When connectivity returns, a recovery event includes the estimated outage duration. The history is stored separately in `plugindata/fpp-net-watchdog/history.json`, survives plugin updates and log clearing, and can be cleared from the status page. It is independent of the current status and MQTT payload.
 
@@ -73,7 +76,7 @@ Open **Status/Control → Network Watchdog**.
 
 | Setting | Default | Description |
 |---|---:|---|
-| Enable Watchdog | Disabled | Must be explicitly enabled before monitoring or reboot recovery can occur |
+| Enable Watchdog | Disabled | Must be explicitly enabled before monitoring or reboot recovery can occur. Recovery may reboot the player only when FPP confirms it is idle; it stops after 3 reboot attempts until the target responds |
 | Enable MQTT Reporting | Disabled | Publishes retained status to FPP-configured MQTT; disabling it does not affect watchdog checks or recovery |
 | Debug Logging | Disabled | Adds diagnostic details, including successful MQTT publish messages, to the plugin log; errors and warnings remain logged regardless |
 | Target IP / Host | Not configured | Select a detected static or DHCP default gateway, or enter a custom IP address/hostname; no target is preselected |
