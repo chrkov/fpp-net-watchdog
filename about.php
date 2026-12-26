@@ -12,6 +12,7 @@
         </ol>
         <p>Recovery is limited to three reboot attempts per outage. The attempt counter survives system reboots and resets after the configured target responds to a ping. The plugin does not restart NetworkManager, networking, or fppd directly; it requests the reboot through FPP's supported API.</p>
         <p>A fresh installation has no default target and the watchdog is disabled. Select or enter a target and explicitly enable the watchdog before checks or recovery can occur.</p>
+        <p><strong>Run Check Now</strong> performs an independent reachability test. It records a separate manual result but does not change scheduled failure counters, reset an outage, or request a reboot.</p>
     </fieldset>
     <fieldset class="border rounded p-3">
         <legend class="float-none w-auto px-2">MQTT Status</legend>
