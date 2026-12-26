@@ -68,16 +68,22 @@ python3 "${PYTHON_SCRIPT}"
 RESULT=$?
 set -e
 
-# Set FPP's reboot-required indicator, then use FPP's supported system
-# reboot API to actually initiate the operating-system reboot. rebootFlag
-# alone only displays a warning in the UI; it does not reboot the player.
+# A reboot is only permitted after the Python check confirms idle. Recheck
+# immediately before the reboot API call to reduce the chance of interrupting
+# a playlist that started in the meantime. Unknown status fails closed.
 if [ "${RESULT}" -eq 10 ]; then
+    PLAYER_STATUS_JSON="$(curl --silent --show-error --fail --max-time 3 "http://127.0.0.1/api/fppd/status" 2>/dev/null || true)"
+    if ! printf '%s' "${PLAYER_STATUS_JSON}" | python3 -c 'import json,sys; data=json.load(sys.stdin); sys.exit(0 if str(data.get("status_name", "")).strip().lower() == "idle" else 1)' >/dev/null 2>&1; then
+        printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "Reboot cancelled: FPP is not confirmed idle; playback will not be interrupted." >> "${LOGDIR}/plugin-${PLUGIN_NAME}.log"
+        exit 0
+    fi
+
     if ! setSetting rebootFlag 1; then
         printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "ERROR: Unable to set FPP rebootFlag." >> "${LOGDIR}/plugin-${PLUGIN_NAME}.log"
         exit 1
     fi
 
-    printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "Requesting operating-system reboot through FPP API." >> "${LOGDIR}/plugin-${PLUGIN_NAME}.log"
+    printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "Requesting operating-system reboot through FPP API (player confirmed idle; bounded attempt)." >> "${LOGDIR}/plugin-${PLUGIN_NAME}.log"
 
     if curl --silent --show-error --fail --max-time 5 --request POST "http://127.0.0.1/api/system/reboot" >/dev/null 2>&1; then
         printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "FPP accepted the reboot request." >> "${LOGDIR}/plugin-${PLUGIN_NAME}.log"
