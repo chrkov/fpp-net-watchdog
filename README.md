@@ -52,7 +52,7 @@ Example payload:
 }
 ```
 
-`last_reboot_request` is the local date/time when the plugin most recently attempted to send an FPP-managed reboot request. It is stored in persistent watchdog state, survives the resulting reboot, and remains null until the plugin requests a reboot. If FPP's reboot API call fails, the timestamp still records the attempt. Uptime is still tracked internally for boot-grace and reboot-detection logic, but it is not included in MQTT messages. The plugin does not read or store MQTT broker credentials. FPP handles broker authentication, TLS, and CA certificate validation using its own MQTT configuration.
+`last_reboot_request` is the local date/time when the plugin most recently attempted to send an FPP-managed reboot request. It is stored in persistent watchdog state, survives the resulting reboot, and remains null until the plugin requests a reboot. If FPP's reboot API call fails, the timestamp still records the attempt. Uptime is still tracked internally for the boot-grace period, while boot detection uses Linux's boot ID; uptime is not included in MQTT messages. The plugin does not read or store MQTT broker credentials. FPP handles broker authentication, TLS, and CA certificate validation using its own MQTT configuration.
 
 ## Installation
 
