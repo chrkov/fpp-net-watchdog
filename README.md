@@ -26,7 +26,9 @@ A Falcon Player (FPP) plugin that checks a configurable network target once per 
 4. A failed ping increments the count and publishes `degraded`.
 5. When the count reaches `MAX_FAILS` (default: 3), the plugin publishes `rebooting`, sets FPP's `rebootFlag` indicator, and calls FPP's supported `POST /api/system/reboot` endpoint to initiate the operating-system reboot. The flag by itself only indicates that a reboot is required; it does not initiate one.
 
-Each failed ping is recorded as an individual event. When connectivity returns, a recovery event includes the estimated outage duration. The history is stored separately in `plugindata/fpp-net-watchdog/history.json`, survives plugin updates and log clearing, and can be cleared from the status page. It is independent of the current status and MQTT payload.\n\nThere is no default target and the watchdog is disabled on a fresh installation. A target must be selected or entered and the watchdog must be explicitly enabled before any ping checks or reboot recovery can occur. Existing plugin settings are preserved during reinstall, including a disabled state and a previously selected target.
+Each failed ping is recorded as an individual event. When connectivity returns, a recovery event includes the estimated outage duration. The history is stored separately in `plugindata/fpp-net-watchdog/history.json`, survives plugin updates and log clearing, and can be cleared from the status page. It is independent of the current status and MQTT payload.
+
+There is no default target and the watchdog is disabled on a fresh installation. A target must be selected or entered and the watchdog must be explicitly enabled before any ping checks or reboot recovery can occur. Existing plugin settings are preserved during reinstall, including a disabled state and a previously selected target.
 
 ## MQTT
 
