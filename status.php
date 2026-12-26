@@ -16,7 +16,7 @@ if (is_readable($pluginConfigFile)) {
         if (preg_match('/^\\s*ENABLED\\s*=\\s*"?([01])"?\\s*$/', $configLine, $matches)) {
             $watchdogEnabled = ($matches[1] === '1');
         } elseif (preg_match('/^\\s*TARGET_IP\\s*=\\s*"?([^"]*)"?\\s*$/', $configLine, $matches)) {
-            $watchdogTargetConfigured = (trim($matches[1]) !== '' && trim($matches[1]) !== '192.168.153.62');
+            $watchdogTargetConfigured = (trim($matches[1]) !== '' && trim($matches[1]) !== '');
         }
     }
 }
