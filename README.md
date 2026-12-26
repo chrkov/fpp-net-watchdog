@@ -1,6 +1,6 @@
 # FPP Network Watchdog
 
-**Current release: 1.0.6**
+**Current release: 1.0.7**
 
 See [CHANGELOG.md](CHANGELOG.md) for release history. The plugin's release version is tracked in the repository's `VERSION` file; FPP compatibility is declared separately in `pluginInfo.json`.
 
@@ -91,4 +91,4 @@ The uninstall script first attempts to clear the retained MQTT status by publish
 
 ## Compatibility
 
-The plugin declares support for **FPP 10.0 and later**. Test on the specific FPP release and hardware before deploying to a production show controller.
+The plugin declares support for **FPP 10.3 and later**. FPP 10.3 introduced the `POST /api/system/reboot` endpoint used by recovery; earlier releases cannot complete the reboot request. Test on the specific FPP release and hardware before deploying to a production show controller.
