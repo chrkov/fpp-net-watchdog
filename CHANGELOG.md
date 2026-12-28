@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.12 - 2026-12-28
+
+### Uninstall MQTT cleanup
+
+- Check FPP's `MQTTHost` setting before calling the MQTT command during uninstall.
+- Skip retained-message cleanup entirely when no broker host is configured, avoiding FPP's transient "No command found" warning.
+- Continue treating MQTT cleanup as best-effort when a broker is configured.
+
 ## 1.0.11 - 2026-12-28
 
 ### Uninstall and reinstall
