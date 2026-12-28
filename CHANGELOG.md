@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.11 - 2026-12-28
+
+### Uninstall and reinstall
+
+- Preserve `config/plugin.fpp-net-watchdog` only when FPP sets `FPP_PLUGIN_REINSTALL` to exactly `1` during Reinstall (FPP 10.4+).
+- Delete the plugin settings during a normal uninstall so a later fresh installation cannot inherit an old enabled watchdog or target.
+- On FPP 10.3, where the reinstall indicator is unavailable, Reinstall also deletes the settings.
+
+# Changelog
+
 ## 1.0.10 - 2026-12-28
 
 ### MQTT topic
