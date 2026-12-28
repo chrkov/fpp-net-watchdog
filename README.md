@@ -1,6 +1,6 @@
 # FPP Network Watchdog
 
-**Current repository version: 1.0.11**
+**Current repository version: 1.0.12**
 
 See [CHANGELOG.md](CHANGELOG.md) for release history. The plugin's release version is tracked in the repository's `VERSION` file; FPP compatibility is declared separately in `pluginInfo.json`.
 
@@ -86,7 +86,7 @@ The MQTT broker settings are taken from FPP's own configuration. No separate MQT
 
 ## Uninstall
 
-The uninstall script first attempts to clear the retained MQTT status by publishing an empty retained message to the same player status topic through FPP's MQTT command. This is best-effort; an unavailable FPP API or broker does not block uninstall. It then removes the watchdog's cron entry, runtime state, history, and dedicated `plugin-fpp-net-watchdog.log` file. It preserves the plugin configuration file only when FPP sets `FPP_PLUGIN_REINSTALL` to exactly `1` for its Reinstall action (FPP 10.4 and later). For a normal uninstall, it deletes `config/plugin.fpp-net-watchdog`, including the saved enabled state and target. On FPP 10.3 the reinstall indicator is not available, so Reinstall also deletes the settings. This prevents a later fresh installation from inheriting an old enabled watchdog or target. Runtime state and failure history are always deleted and recreated as needed. A fresh installation starts disabled with no target configured.
+The uninstall script checks FPP's `MQTTHost` setting before attempting MQTT cleanup. If no broker host is configured, it skips the MQTT command entirely because FPP has not registered that command; this avoids a transient “No command found” warning. When a broker host is configured, it attempts to clear the retained MQTT status by publishing an empty retained message to the same player status topic through FPP's MQTT command. This is best-effort; an unavailable FPP API or broker does not block uninstall. It then removes the watchdog's cron entry, runtime state, history, and dedicated `plugin-fpp-net-watchdog.log` file. It preserves the plugin configuration file only when FPP sets `FPP_PLUGIN_REINSTALL` to exactly `1` for its Reinstall action (FPP 10.4 and later). For a normal uninstall, it deletes `config/plugin.fpp-net-watchdog`, including the saved enabled state and target. On FPP 10.3 the reinstall indicator is not available, so Reinstall also deletes the settings. This prevents a later fresh installation from inheriting an old enabled watchdog or target. Runtime state and failure history are always deleted and recreated as needed. A fresh installation starts disabled with no target configured.
 
 ## Compatibility
 
