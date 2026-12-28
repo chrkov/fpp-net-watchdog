@@ -1,6 +1,6 @@
 # FPP Network Watchdog
 
-**Current repository version: 1.0.9**
+**Current repository version: 1.0.10**
 
 See [CHANGELOG.md](CHANGELOG.md) for release history. The plugin's release version is tracked in the repository's `VERSION` file; FPP compatibility is declared separately in `pluginInfo.json`.
 
@@ -40,6 +40,8 @@ The plugin publishes retained status messages to:
 ```
 [MQTTPrefix/]falcon/player/<HostName>/watchdog/status
 ```
+
+When FPP's MQTT prefix is empty, the topic is `falcon/player/<HostName>/watchdog/status`. The hostname is included in both cases, so each player publishes to its own topic. Uninstall clears the retained message from that same topic.
 
 Example payload:
 
