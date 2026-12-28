@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.10 - 2026-12-28
+
+### MQTT topic
+
+- Fix the no-prefix MQTT topic so it includes the sanitized FPP hostname; each player now publishes to its own `falcon/player/<HostName>/watchdog/status` topic when no MQTT prefix is configured.
+- Confirm uninstall clears the retained status from the same prefixed or unprefixed player-specific topic.
+
 ## 1.0.9 - 2026-12-26
 
 ### MQTT status
