@@ -122,7 +122,7 @@ def publish_status(status, fails, uptime, last_run, last_reboot_request, target_
     prefix = os.environ.get("MQTT_PREFIX", "").strip().strip("/")
     hostname = os.environ.get("HOST_NAME", "").strip() or "fpp"
     hostname = re.sub(r"[^A-Za-z0-9_.-]", "_", hostname)
-    topic = "{}/falcon/player/{}/watchdog/status".format(prefix, hostname) if prefix else "falcon/player/{}/watchdog/status"
+    topic = "{}/falcon/player/{}/watchdog/status".format(prefix, hostname) if prefix else "falcon/player/{}/watchdog/status".format(hostname)
 
     payload = json.dumps({
         "status": status,
