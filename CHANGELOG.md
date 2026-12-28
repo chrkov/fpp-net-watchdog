@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.13 - 2026-12-28
+
+### Numeric setting validation
+
+- Clamp Max Consecutive Failures to 2–60 and Boot Grace Period to 60–3600 seconds on the settings page before FPP saves the values.
+- Set matching HTML number-input bounds and whole-number steps so the page displays the same values enforced by the watchdog script.
+
 ## 1.0.12 - 2026-12-28
 
 ### Uninstall MQTT cleanup
