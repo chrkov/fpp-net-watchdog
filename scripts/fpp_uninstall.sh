@@ -8,8 +8,11 @@ PLUGIN_NAME="fpp-net-watchdog"
 SCRIPT_PATH="${MEDIADIR}/plugins/${PLUGIN_NAME}/scripts/net-watchdog.sh"
 WATCHDOG_LOG="${LOGDIR}/plugin-${PLUGIN_NAME}.log"
 
-# Clear the retained status even if MQTT reporting has since been disabled.
-# Use FPP's configured MQTT connection; failure must never block uninstall.
+# Clear the retained status only when FPP has a broker configured.
+# The MQTT command is not registered by FPP until a broker host is configured;
+# calling it without one creates a transient "No command found" warning.
+# Cleanup is best-effort and must never block uninstall.
+MQTT_HOST="$(getSetting MQTTHost 2>/dev/null || true)"
 MQTT_PREFIX="$(getSetting MQTTPrefix 2>/dev/null || true)"
 HOST_NAME="$(getSetting HostName 2>/dev/null || true)"
 [ -n "${HOST_NAME}" ] || HOST_NAME="$(hostname)"
@@ -30,11 +33,12 @@ else
 fi
 
 # An empty payload with retain=true removes the retained MQTT message.
-if command -v curl >/dev/null 2>&1; then
+# Do not call the command at all when MQTTHost is unset.
+if [ -n "$(printf '%s' "${MQTT_HOST}" | tr -d '[:space:]')" ] && command -v curl >/dev/null 2>&1; then
     curl --silent --show-error --fail --max-time 5 \
         --request POST "http://127.0.0.1/api/command/MQTT" \
         --header "Content-Type: application/json" \
-        --data-binary "[\"${MQTT_TOPIC}\",\"\",\"true\"]" \
+        --data-binary "[\"\${MQTT_TOPIC}\",\"\",\"true\"]" \
         >/dev/null 2>&1 || true
 fi
 
