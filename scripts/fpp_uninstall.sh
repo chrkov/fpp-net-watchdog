@@ -34,7 +34,7 @@ if command -v curl >/dev/null 2>&1; then
     curl --silent --show-error --fail --max-time 5 \
         --request POST "http://127.0.0.1/api/command/MQTT" \
         --header "Content-Type: application/json" \
-        --data-binary "[\"${MQTT_TOPIC}\",\"\",\"true\"]" \
+        --data-binary "[\"\${MQTT_TOPIC}\",\"\",\"true\"]" \
         >/dev/null 2>&1 || true
 fi
 
@@ -44,9 +44,14 @@ if command -v crontab >/dev/null 2>&1; then
     (crontab -l 2>/dev/null | grep -vF '# fpp-net-watchdog' || true) | crontab -
 fi
 
-# Preserve the plugin configuration across uninstall/install cycles. FPP may
-# invoke this script during Reinstall; deleting the settings here would reset
-# the watchdog to its defaults and could silently re-enable recovery.
+# FPP sets FPP_PLUGIN_REINSTALL=1 for its Reinstall action (10.4+).
+# Preserve operator settings only for that action. A normal uninstall removes
+# the config so a later fresh install cannot inherit an old enabled watchdog
+# or target. On FPP 10.3 the variable is not set, so Reinstall clears settings.
+if [ "${FPP_PLUGIN_REINSTALL:-}" != "1" ]; then
+    rm -f "${CFGDIR}/plugin.${PLUGIN_NAME}"
+fi
+
 # Runtime state/history and the log are safe to recreate and are removed.
 rm -rf "${MEDIADIR}/plugindata/${PLUGIN_NAME}"
 rm -f "${WATCHDOG_LOG}"
