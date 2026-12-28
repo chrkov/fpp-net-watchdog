@@ -1,6 +1,6 @@
 # FPP Network Watchdog
 
-**Current repository version: 1.0.10**
+**Current repository version: 1.0.11**
 
 See [CHANGELOG.md](CHANGELOG.md) for release history. The plugin's release version is tracked in the repository's `VERSION` file; FPP compatibility is declared separately in `pluginInfo.json`.
 
@@ -31,7 +31,7 @@ When enabled, FPP Network Watchdog reboots the player if its configured network 
 
 Each scheduled failed ping is recorded as an individual event. When connectivity returns, a recovery event includes the estimated outage duration. Manual checks record separate reachable/unreachable events and never change the scheduled watchdog's failure count or recovery state. The history is stored separately in `plugindata/fpp-net-watchdog/history.json`, survives plugin updates and log clearing, and can be cleared from the status page. It is independent of the current status and MQTT payload.
 
-There is no default target and the watchdog is disabled on a fresh installation. A target must be selected or entered and the watchdog must be explicitly enabled before any ping checks or reboot recovery can occur. The plugin configuration is preserved when FPP runs its uninstall/reinstall workflow, so the watchdog's enabled state and selected target are not reset. Runtime state and failure history are separate data and are removed by the uninstall script.
+There is no default target and the watchdog is disabled on a fresh installation. A target must be selected or entered and the watchdog must be explicitly enabled before any ping checks or reboot recovery can occur. FPP Reinstall preserves the plugin configuration on FPP 10.4 and later, so the watchdog's enabled state and selected target are not reset. A normal uninstall deletes the configuration file; on FPP 10.3, where the reinstall indicator is unavailable, Reinstall also deletes it. This ensures a later fresh installation cannot inherit an old enabled watchdog or target. Runtime state and failure history are removed by the uninstall script.
 
 ## MQTT
 
@@ -86,7 +86,7 @@ The MQTT broker settings are taken from FPP's own configuration. No separate MQT
 
 ## Uninstall
 
-The uninstall script first attempts to clear the retained MQTT status by publishing an empty retained message to the same player status topic through FPP's MQTT command. This is best-effort; an unavailable FPP API or broker does not block uninstall. It then removes the watchdog's cron entry, runtime state, history, and dedicated `plugin-fpp-net-watchdog.log` file. It deliberately preserves the plugin configuration file, including the user's watchdog enabled state and selected target, so FPP Reinstall cannot reset those settings. The runtime state and failure history are deleted and recreated as needed. A fresh installation starts disabled with no target configured.
+The uninstall script first attempts to clear the retained MQTT status by publishing an empty retained message to the same player status topic through FPP's MQTT command. This is best-effort; an unavailable FPP API or broker does not block uninstall. It then removes the watchdog's cron entry, runtime state, history, and dedicated `plugin-fpp-net-watchdog.log` file. It preserves the plugin configuration file only when FPP sets `FPP_PLUGIN_REINSTALL` to exactly `1` for its Reinstall action (FPP 10.4 and later). For a normal uninstall, it deletes `config/plugin.fpp-net-watchdog`, including the saved enabled state and target. On FPP 10.3 the reinstall indicator is not available, so Reinstall also deletes the settings. This prevents a later fresh installation from inheriting an old enabled watchdog or target. Runtime state and failure history are always deleted and recreated as needed. A fresh installation starts disabled with no target configured.
 
 ## Compatibility
 
