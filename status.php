@@ -210,6 +210,37 @@ if (file_exists($logFile)) {
 
 <script>
 (function () {
+    // Keep the saved/displayed values within the same bounds enforced by
+    // scripts/net-watchdog.sh. Normalize before FPP's setting-save handlers run.
+    [
+        { id: 'MAX_FAILS', min: 2, max: 60 },
+        { id: 'MIN_UPTIME', min: 60, max: 3600 }
+    ].forEach(function (rule) {
+        const field = document.getElementById(rule.id);
+        if (!field) return;
+
+        field.min = String(rule.min);
+        field.max = String(rule.max);
+        field.step = '1';
+
+        function normalizeAndSave() {
+            if (field.value.trim() === '') return;
+            const parsed = Number(field.value);
+            if (!Number.isFinite(parsed)) return;
+
+            const normalized = Math.min(rule.max, Math.max(rule.min, Math.round(parsed)));
+            if (String(normalized) !== field.value) {
+                field.value = String(normalized);
+                field.dispatchEvent(new Event('input', { bubbles: true }));
+                field.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        }
+
+        // Capture phase ensures FPP's own autosave listeners see the bounded value.
+        field.addEventListener('change', normalizeAndSave, true);
+        field.addEventListener('blur', normalizeAndSave, true);
+    });
+
     const targetSelect = document.getElementById('TARGET_IP_SELECT');
     const customTarget = document.getElementById('watchdogCustomTarget');
     const targetInput = customTarget ? customTarget.querySelector('input') : null;
