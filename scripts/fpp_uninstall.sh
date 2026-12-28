@@ -34,7 +34,7 @@ if command -v curl >/dev/null 2>&1; then
     curl --silent --show-error --fail --max-time 5 \
         --request POST "http://127.0.0.1/api/command/MQTT" \
         --header "Content-Type: application/json" \
-        --data-binary "[\"\${MQTT_TOPIC}\",\"\",\"true\"]" \
+        --data-binary "[\"${MQTT_TOPIC}\",\"\",\"true\"]" \
         >/dev/null 2>&1 || true
 fi
 
